@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lịch làm việc - Sản Phụ Khoa Màu Hồng · Ver 2</title>
+
+  <!-- Typography gần bản Figma -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700&family=Roboto:wght@400;500;700&family=Roboto+Condensed:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="/assets/bs-hung.png">
+  <link rel="preload" as="image" href="/assets/bs-hieu.png">
+  <link rel="preload" as="image" href="/assets/bs-quyen.png">
+
+  <!-- Icon library -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"/>
+
+  <style>
+    :root{
+      /* Bảng màu lấy từ giao diện /lich-kham của phòng khám */
+      --pink:#EF3F76;
+      --pink-rgb:239,63,118;
+      --pink-2:#E93269;
+      --pink-soft:#FDE8EF;
+      --navy:#165099;
+      --navy-rgb:22,80,153;
+      --ink:#16161B;
+      --line:#E5D9DF;
+      --white:#fff;
+      --panel:rgba(255,255,255,.62);
+      --glass-border:rgba(255,255,255,.86);
+      --glass-highlight:rgba(255,255,255,.96);
+      --glass-shadow:0 14px 38px rgba(78,33,56,.14);
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      background:#eee;
+      font-family:Montserrat,Arial,sans-serif;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:geometricPrecision;
+    }
+
+    /* OUTER PREVIEW */
+    .preview{
+      width:100%;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      overflow:hidden;
+      min-height:100vh;
+    }
+    .poster-wrap{
+      position:relative;
+      width:1080px;
+      height:1350px;
+      transform-origin:top center;
+    }
+
+    /* POSTER */
+    #poster{
+      width:1080px;
+      height:1350px;
+      position:relative;
+      overflow:hidden;
+      background:
+        radial-gradient(circle at 15% 11%, rgba(var(--pink-rgb),.20), transparent 25%),
+        radial-gradient(circle at 84% 14%, rgba(var(--navy-rgb),.10), transparent 26%),
+        radial-gradient(circle at 78% 72%, rgba(var(--pink-rgb),.12), transparent 30%),
+        linear-gradient(155deg,#fff9fb 0%,#f9eef3 48%,#f6f1f7 100%);
+      color:var(--ink);
+      isolation:isolate;
+    }
+    #poster::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:url("assets/background.png") center/cover no-repeat;
+      opacity:1;
+      pointer-events:none;
+    }
+    #poster::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      background:
+        linear-gradient(115deg,rgba(255,255,255,.18),transparent 35%),
+        radial-gradient(circle at 52% 2%,rgba(255,255,255,.54),transparent 24%);
+    }
+
+    /* ===== HEADER ===== */
+    .brand-pill{
+      position:absolute;
+      left:-18px;
+      top:26px;
+      width:410px;
+      height:138px;
+      border-radius:0 70px 70px 0;
+      background:rgba(255,255,255,.72);
+      border:1px solid var(--glass-border);
+      box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight);
+      backdrop-filter:blur(12px) saturate(1.22);
+      -webkit-backdrop-filter:blur(12px) saturate(1.22);
+      display:flex;
+      align-items:center;
+      padding:16px 28px 16px 38px;
+      z-index:5;
+    }
+    .logo{
+      width:94px;height:94px;object-fit:contain;flex:0 0 auto;
+    }
+    .logo-fallback{
+      width:94px;height:94px;border-radius:50%;
+      background:var(--pink);color:#fff;
+      display:none;align-items:center;justify-content:center;
+      font-size:28px;font-weight:800;
+    }
+    .brand-copy{
+      border-left:2px solid var(--pink);
+      margin-left:16px;padding-left:16px;
+      line-height:1.08;
+    }
+    .brand-copy .small{
+      font-size:18px;font-weight:500;margin-bottom:7px;
+    }
+    .brand-copy .big{
+      font-size:27px;font-weight:700;color:var(--pink);
+    }
+
+    .title-pill{
+      position:absolute;
+      left:402px;
+      top:135px;
+      width:500px;
+      height:88px;
+      border-radius:48px;
+      background:rgba(255,255,255,.66);
+      border:1px solid var(--glass-border);
+      box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight);
+      backdrop-filter:blur(12px) saturate(1.22);
+      -webkit-backdrop-filter:blur(12px) saturate(1.22);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:5;
+    }
+    .title-pill span{
+      color:var(--pink);
+      font-size:48px;
+      line-height:1;
+      font-weight:700;
+      letter-spacing:-1px;
+      -webkit-text-stroke:1.5px #16161B;
+      paint-order:stroke fill;
+      text-shadow:0 2px 0 rgba(255,255,255,.9);
+    }
+
+    /* decorative soft shapes - background.png có thể che/thay hoàn toàn */
+    .deco{
+      position:absolute;pointer-events:none;color:rgba(240,104,145,.42);z-index:1;
+    }
+    .deco.heart1{right:205px;top:46px;font-size:34px;transform:rotate(-12deg)}
+    .deco.heart2{left:18px;bottom:275px;font-size:42px}
+    .deco.spark1{right:125px;top:180px;font-size:15px;color:rgba(255,255,255,.85)}
+
+    /* ===== DOCTOR BLOCKS ===== */
+    .doctor-list{
+      position:absolute;
+      top:260px;
+      left:0;
+      width:1080px;
+      z-index:4;
+    }
+
+    .doctor-block{
+      position:relative;
+      height:310px;
+      margin-bottom:8px;
+    }
+    .doctor-block.doctor-2{height:320px}
+    .doctor-block.doctor-3{height:300px}
+
+    .avatar-area{
+      position:absolute;
+      left:36px;
+      bottom:12px;
+      width:214px;
+      height:260px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      overflow:visible;
+    }
+    .doctor-avatar{
+      display:block;
+      max-width:100%;
+      max-height:100%;
+      object-fit:contain;
+      object-position:bottom center;
+      filter:drop-shadow(0 3px 1px rgba(0,0,0,.08));
+    }
+    /* Cân riêng theo tỷ lệ thật của từng PNG, không làm biến dạng ảnh */
+    .doctor-1 .doctor-avatar{
+      max-height:270px;
+      transform:translateX(-3px);
+    }
+    .doctor-2 .doctor-avatar{
+      max-height:264px;
+      max-width:none;
+      transform:translateX(16px);
+    }
+    .doctor-3 .doctor-avatar{
+      max-height:242px;
+      transform:translateX(-2px);
+    }
+    .avatar-fallback{
+      width:150px;height:190px;border-radius:50% 50% 42% 42%;
+      background:rgba(255,255,255,.7);
+      border:2px dashed rgba(240,104,145,.35);
+      color:var(--pink);
+      display:none;
+      align-items:center;justify-content:center;
+      text-align:center;font-weight:700;font-size:15px;padding:20px;
+    }
+
+    .doctor-content{
+      position:absolute;
+      left:252px;
+      right:25px;
+      top:0;
+    }
+
+    .doctor-meta{
+      display:grid;
+      grid-template-columns:47% 53%;
+      gap:6px;
+      height:72px;
+      align-items:stretch;
+    }
+    .doctor-name{
+      background:var(--pink);
+      border-radius:12px;
+      color:#fff;
+      padding:0 16px;
+      display:flex;
+      align-items:center;
+      min-width:0;
+      font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;
+      font-size:26px;
+      line-height:1;
+      font-weight:600;
+      border:1px solid rgba(255,255,255,.74);
+      box-shadow:0 10px 24px rgba(var(--pink-rgb),.24),inset 0 1px 0 rgba(255,255,255,.42);
+      white-space:nowrap;
+      letter-spacing:-.6px;
+      overflow:hidden;
+    }
+    .doctor-info{
+      background:rgba(255,255,255,.82);
+      border:1.5px solid rgba(var(--pink-rgb),.52);
+      border-radius:7px;
+      padding:7px 12px;
+      font-family:Roboto,Arial,sans-serif;
+      min-width:0;
+      font-size:13.5px;
+      line-height:1.2;
+      box-shadow:0 8px 22px rgba(63,38,51,.10),inset 0 1px 0 rgba(255,255,255,.9);
+      backdrop-filter:blur(8px) saturate(1.12);
+      -webkit-backdrop-filter:blur(8px) saturate(1.12);
+      overflow:hidden;
+      overflow-wrap:anywhere;
+    }
+    .doctor-info strong{font-weight:700}
+    .doctor-info .line{
+      display:block;
+      margin-bottom:3px;
+    }
+    .doctor-info .line:last-child{margin-bottom:0}
+
+    .specialty{
+      height:42px;
+      margin-top:4px;
+      border-radius:9px 9px 0 0;
+      background:rgba(255,255,255,.60);
+      border:1px solid rgba(255,255,255,.78);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--pink);
+      font-size:19px;
+      font-weight:700;
+      text-shadow:none;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+      white-space:nowrap;
+      overflow:hidden;
+    }
+
+    .table-panel{
+      margin-top:8px;
+      background:rgba(255,255,255,.30);
+      border:1px solid var(--glass-border);
+      border-radius:12px;
+      padding:15px 13px 14px;
+      box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight);
+      backdrop-filter:blur(9px) saturate(1.14);
+      -webkit-backdrop-filter:blur(9px) saturate(1.14);
+    }
+    .doctor-2 .table-panel{margin-top:0}
+
+    table.schedule{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      table-layout:fixed;
+      background:#fff;
+      border:3px solid var(--navy);
+      border-radius:10px;
+      overflow:hidden;
+      font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;
+    }
+    .schedule th,
+    .schedule td{
+      text-align:center;
+      vertical-align:middle;
+      padding:0;
+    }
+    .schedule th{
+      height:53px;
+      background:var(--navy);
+      color:#fff;
+      font-size:24px;
+      font-style:italic;
+      font-weight:600;
+      border-right:2px solid #fff;
+      overflow:hidden;
+    }
+    .schedule th:last-child{border-right:none}
+    .schedule th.weekend span{
+      display:inline-block;
+      background:#fff;
+      color:var(--pink);
+      border-radius:24px;
+      max-width:calc(100% - 8px);
+      padding:5px 9px 6px;
+      line-height:1;
+      min-width:0;
+      font-size:21px;
+      white-space:nowrap;
+      overflow:hidden;
+    }
+    .schedule td{
+      height:116px;
+      color:var(--pink-2);
+      border-right:2px solid var(--navy);
+      font-weight:700;
+      background:rgba(255,255,255,.97);
+      min-width:0;
+      overflow:hidden;
+    }
+    .schedule td:last-child{border-right:none}
+
+    .time-big{
+      font-size:27px;
+      line-height:.92;
+      text-shadow:none;
+      max-width:100%;
+      overflow:hidden;
+    }
+    .time-big .dash{display:block;margin:2px 0}
+
+    .closed{
+      width:100%;
+      max-width:100%;
+      padding:0 3px;
+      font-size:18px;
+      line-height:1.45;
+      text-transform:uppercase;
+      font-weight:700;
+      text-shadow:none;
+      overflow:hidden;
+    }
+    .closed.small{font-size:16.5px}
+    .closed.strong{font-size:18.5px}
+
+    .weekend-cell{
+      padding:8px 5px !important;
+      width:100%;
+      min-width:0;
+      overflow:hidden;
+    }
+    .shift{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:5px;
+    }
+    .shift + .shift{margin-top:6px}
+    .shift-label{
+      width:calc(100% - 4px);
+      min-width:0;
+      max-width:100%;
+      border-radius:20px;
+      background:var(--pink);
+      color:#fff;
+      padding:4px 5px 5px;
+      font-size:16px;
+      line-height:1;
+      font-style:italic;
+      font-weight:600;
+      overflow:hidden;
+    }
+    .shift-time{
+      display:block;
+      width:100%;
+      max-width:100%;
+      padding:0 1px;
+      font-size:15px;
+      line-height:1;
+      color:var(--pink-2);
+      white-space:nowrap;
+      font-weight:700;
+      text-shadow:none;
+      letter-spacing:-.35px;
+      overflow:hidden;
+    }
+
+    /* ===== FOOTER WAVE IMAGE =====
+       Sóng đáy là một ảnh SVG nhúng thẳng vào HTML để file vẫn tự chạy độc lập.
+       Muốn thay ảnh riêng: đổi src của .footer-wave-image thành assets/bottom-wave.png
+    */
+    .footer-wave{
+      position:absolute;
+      left:0;
+      bottom:0;
+      width:1080px;
+      height:165px;
+      z-index:2;
+      overflow:hidden;
+      pointer-events:none;
+    }
+    .footer-wave-image{
+      display:block;
+      width:100%;
+      height:100%;
+      object-fit:fill;
+      user-select:none;
+      -webkit-user-drag:none;
+    }
+
+    .contacts{
+      position:absolute;
+      bottom:22px;
+      left:120px;
+      right:55px;
+      z-index:6;
+      display:flex;
+      justify-content:center;
+      flex-wrap:wrap;
+      column-gap:25px;
+      row-gap:13px;
+    }
+    .contact{
+      height:38px;
+      border:2px solid #fff;
+      border-radius:22px;
+      color:#fff;
+      display:flex;
+      align-items:center;
+      gap:7px;
+      padding:0 16px 0 8px;
+      font-size:14px;
+      font-weight:700;
+      white-space:nowrap;
+      max-width:100%;
+      overflow:hidden;
+    }
+    .contact i{
+      width:29px;height:29px;border-radius:50%;
+      background:#fff;color:var(--pink);
+      display:flex;align-items:center;justify-content:center;
+      font-size:15px;
+    }
+
+    /* ===== EDIT HELPERS ===== */
+    .asset-note{
+      display:none;
+    }
+
+    @media print{
+      html,body,.preview{background:#fff!important}
+      .poster-wrap{transform:none!important;width:1080px!important;height:1350px!important}
+      *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    }
+  </style>
+</head>
+<body>
+<div class="preview" id="preview">
+  <div class="poster-wrap" id="posterWrap">
+    <main id="poster">
+
+      <div class="brand-pill">
+        <img class="logo" src="assets/logo.png" alt="Logo"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="logo-fallback">LOGO</div>
+        <div class="brand-copy">
+          <div class="small">PHÒNG KHÁM</div>
+          <div class="big">SẢN PHỤ KHOA<br>MÀU HỒNG</div>
+        </div>
+      </div>
+
+      <div class="title-pill"><span>LỊCH LÀM VIỆC</span></div>
+
+      <i class="fa-solid fa-heart deco heart1"></i>
+      <i class="fa-solid fa-heart deco heart2"></i>
+      <i class="fa-solid fa-star deco spark1"></i>
+
+      <section class="doctor-list" id="doctorList"></section>
+
+      <div class="footer-wave" aria-hidden="true">
+        <img
+          class="footer-wave-image"
+          alt=""
+          draggable="false"
+          src="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 165' preserveAspectRatio='none'%3E%3Cpath d='M0 18C180 58 340 20 520 49C700 78 824 28 1080 34V165H0Z' fill='%23fff' fill-opacity='.92'/%3E%3Cpath d='M0 50C160 17 330 90 520 69C710 46 855 77 1080 50V165H0Z' fill='%23EF3F76'/%3E%3C/svg%3E"
+        >
+      </div>
+
+      <footer class="contacts">
+        <div class="contact"><i class="fa-solid fa-location-dot"></i>68 Vạn Phúc, Hà Đông, Hà Nội</div>
+        <div class="contact"><i class="fa-solid fa-phone"></i>0938.689.115</div>
+        <div class="contact"><i class="fa-brands fa-facebook-f"></i>Sản Phụ Khoa Màu Hồng</div>
+        <div class="contact"><i class="fa-brands fa-tiktok"></i>Bác sĩ Trọng Hùng - Sản Khoa</div>
+        <div class="contact"><i class="fa-solid fa-globe"></i>www.sanphukhoamauhong.com</div>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script>
+  /*
+    Asset cục bộ cần đặt tại:
+    assets/logo.png
+    assets/background.png
+
+    Ảnh 3 bác sĩ đang dùng trực tiếp URL của website phòng khám
+    trong mảng doctors bên dưới.
+  */
+
+  const DAYS = ["Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7","Chủ Nhật"];
+
+  // Data demo đang bám đúng bố cục/nội dung mẫu Figma cũ.
+  // App của bạn có thể thay object này bằng data API.
+  const doctors = [
+    {
+      cssClass:"doctor-1",
+      image:"/assets/bs-hung.png",
+      name:"BSCK II: NGUYỄN TRỌNG HÙNG",
+      info:[
+        "<strong>• Bệnh Viện Phụ Sản Trung Ương</strong>",
+        "• Tốt nghiệp bác sĩ Chuyên Khoa I, Chuyên Khoa II ĐH Y Hà Nội."
+      ],
+      specialty:"",
+      schedule:[
+        {type:"time", value:"17:00|20:00"},
+        {type:"time", value:"17:00|20:00"},
+        {type:"closed", value:"PHÒNG KHÁM|NGHỈ"},
+        {type:"time", value:"17:00|20:00"},
+        {type:"time", value:"17:00|20:00"},
+        {type:"weekend", shifts:[["Sáng","8:00 - 11:00"],["Chiều","16:00 - 19:00"]]},
+        {type:"closed", value:"PHÒNG KHÁM|NGHỈ"}
+      ]
+    },
+    {
+      cssClass:"doctor-2",
+      image:"/assets/bs-hieu.png",
+      name:"BSNT. BSCK II: PHẠM TRÍ HIẾU",
+      info:[
+        "<strong>• Bệnh Viện Phụ Sản Trung Ương</strong>",
+        "• Thủ Khoa Bác sĩ Nội Trú ĐH Y Hà Nội",
+        "&nbsp;&nbsp;Bác sĩ Chuyên Khoa II ĐH Y Hà Nội."
+      ],
+      specialty:"BÁC SĨ KHÁM PHỤ KHOA, SÀNG LỌC UNG THƯ",
+      schedule:[
+        {type:"time", value:"17:00|20:00"},
+        {type:"closed", value:"BÁC SĨ|NGHỈ"},
+        {type:"closed", value:"PHÒNG KHÁM|NGHỈ"},
+        {type:"closed", value:"BÁC SĨ|NGHỈ"},
+        {type:"closed", value:"BÁC SĨ|NGHỈ"},
+        {type:"weekend", shifts:[["Sáng","8:00 - 11:00"]]},
+        {type:"closed", value:"PHÒNG KHÁM|NGHỈ"}
+      ]
+    },
+    {
+      cssClass:"doctor-3",
+      image:"/assets/bs-quyen.png",
+      name:"BSCK I: CAO SĨ QUYỀN",
+      info:[
+        "<strong>• Bệnh Viện Đa Khoa Hà Đông</strong>",
+        "• Tốt nghiệp Chuyên Khoa I ĐH Y Hà Nội. Đang tu nghiệp CK II."
+      ],
+      specialty:"",
+      schedule:[
+        {type:"time", value:"17:00|20:00"},
+        {type:"time", value:"17:00|20:00"},
+        {type:"closed", value:"PHÒNG KHÁM|NGHỈ"},
+        {type:"time", value:"17:00|20:00"},
+        {type:"time", value:"17:00|20:00"},
+        {type:"closed", value:"BÁC SĨ|NGHỈ"},
+        {type:"closed", value:"PHÒNG KHÁM|NGHỈ"}
+      ]
+    }
+  ];
+
+  function cellHTML(cell){
+    if(cell.type === "time"){
+      const [from,to] = cell.value.split("|");
+      return `<div class="time-big">${from}<span class="dash">-</span>${to}</div>`;
+    }
+    if(cell.type === "closed"){
+      const parts = cell.value.split("|");
+      return `<div class="closed ${parts[0]==='PHÒNG KHÁM'?'small':'strong'}">${parts.join("<br>")}</div>`;
+    }
+    if(cell.type === "weekend"){
+      return `<div class="weekend-cell">${
+        cell.shifts.map(([label,time])=>`
+          <div class="shift">
+            <span class="shift-label">${label}</span>
+            <span class="shift-time">${time}</span>
+          </div>`).join("")
+      }</div>`;
+    }
+    return "";
+  }
+
+  function renderDoctor(d, index){
+    const specialty = d.specialty ? `<div class="specialty">${d.specialty}</div>` : "";
+    const head = DAYS.map((day,i)=>
+      `<th class="${i>=5?'weekend':''}">${i>=5?`<span>${day}</span>`:day}</th>`
+    ).join("");
+    const body = d.schedule.map(c=>`<td>${cellHTML(c)}</td>`).join("");
+
+    return `
+      <article class="doctor-block ${d.cssClass}">
+        <div class="avatar-area">
+          <img class="doctor-avatar" src="${d.image}" alt="${d.name}" loading="eager" decoding="async"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="avatar-fallback">Thêm ảnh<br>${d.name.replace(/^[^:]+:\s*/,'')}</div>
+        </div>
+
+        <div class="doctor-content">
+          <div class="doctor-meta">
+            <div class="doctor-name">${d.name}</div>
+            <div class="doctor-info">
+              ${d.info.map(x=>`<span class="line">${x}</span>`).join("")}
+            </div>
+          </div>
+
+          ${specialty}
+
+          <div class="table-panel">
+            <table class="schedule">
+              <thead><tr>${head}</tr></thead>
+              <tbody><tr>${body}</tr></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  document.getElementById("doctorList").innerHTML =
+    doctors.map(renderDoctor).join("");
+
+  /*
+    Chống lẹm chữ khi font web tải chậm hoặc trình duyệt render khác nhau.
+    Chỉ thu nhỏ đúng phần bị tràn; không thay đổi kích thước hay vị trí các khối.
+  */
+  function fitTextToBox(element,minSize,step=.5){
+    if(!element) return;
+    element.style.fontSize="";
+    let size=parseFloat(getComputedStyle(element).fontSize);
+    let guard=80;
+    while(
+      guard-- > 0 &&
+      (element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1) &&
+      size > minSize
+    ){
+      size=Math.max(minSize,size-step);
+      element.style.fontSize=`${size}px`;
+    }
+  }
+
+  function fitAllTypography(){
+    document.querySelectorAll(".doctor-name").forEach(el=>fitTextToBox(el,18));
+    document.querySelectorAll(".doctor-info").forEach(el=>fitTextToBox(el,11.5,.25));
+    document.querySelectorAll(".specialty").forEach(el=>fitTextToBox(el,15));
+    document.querySelectorAll(".schedule th").forEach(el=>fitTextToBox(el,17));
+    document.querySelectorAll(".schedule th.weekend span").forEach(el=>fitTextToBox(el,15));
+    document.querySelectorAll(".time-big").forEach(el=>fitTextToBox(el,21));
+    document.querySelectorAll(".closed").forEach(el=>fitTextToBox(el,12));
+    document.querySelectorAll(".shift-label").forEach(el=>fitTextToBox(el,12));
+    document.querySelectorAll(".shift-time").forEach(el=>fitTextToBox(el,12));
+  }
+
+  /* Scale toàn poster nhưng giữ nguyên layout thiết kế 1080x1350 */
+  function fitPoster(){
+    const wrap = document.getElementById("posterWrap");
+    const available = Math.min(document.documentElement.clientWidth, 1080);
+    const scale = available / 1080;
+    wrap.style.transform = `scale(${scale})`;
+    wrap.parentElement.style.height = `${1350 * scale}px`;
+    wrap.parentElement.style.width = "100%";
+  }
+  addEventListener("resize",fitPoster,{passive:true});
+  requestAnimationFrame(fitAllTypography);
+  if(document.fonts?.ready){
+    document.fonts.ready.then(()=>{
+      fitAllTypography();
+      fitPoster();
+    });
+  }
+  fitPoster();
+</script>
+</body>
+</html>

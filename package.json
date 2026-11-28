@@ -1,0 +1,7 @@
+{
+  "name": "mini-app-lich-kham",
+  "private": true,
+  "scripts": {
+    "dev": "npx --yes serve@14.2.8 public --listen tcp://127.0.0.1:4173 --no-port-switching --no-clipboard"
+  }
+}

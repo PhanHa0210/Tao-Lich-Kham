@@ -1,0 +1,5182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tạo lịch khám trong tuần</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Montserrat:wght@400;600;700;800&family=Roboto:wght@400;700&family=Roboto+Condensed:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root{
+      --pink:#f16891;
+      --pink-rgb:241,104,145;
+      --pink-line:rgba(var(--pink-rgb),.28);
+      --pink-soft:rgba(var(--pink-rgb),.08);
+      --pink-tint:rgba(var(--pink-rgb),.10);
+      --weekday-head:#165099;
+      --clinic-dark:var(--pink);
+      --clinic-bg:var(--pink-soft);
+      --clinic-line:var(--pink-line);
+      --doctor:#ffd60a;
+      --doctor-head-text:#111;
+      --doctor-badge:#ffd60a;
+      --tone-0-open:#fffafb;
+      --tone-1:var(--doctor-badge);
+      --tone-1-bg:#ffedd5;
+      --tone-1-text:var(--doctor-head-text);
+      --tone-1-open:#fffaf5;
+      --tone-2:#14b8a6;
+      --tone-2-bg:#ccfbf1;
+      --tone-2-text:#0f766e;
+      --tone-2-open:#f6fffd;
+      --ink:#1a1a1a;
+      --ink-strong:#111;
+      --ink-soft:#222;
+      --text:#333;
+      --muted:#666;
+      --muted-2:#444;
+      --muted-3:#555;
+      --muted-4:#888;
+      --line:#ddd;
+      --line-strong:#ccc;
+      --line-soft:#eee;
+      --line-ui:#e5e5e5;
+      --line-ui-2:#e8e8ea;
+      --line-ui-3:#d8d8dc;
+      --line-ui-4:#cfcfd4;
+      --line-ui-5:#ececec;
+      --surface:#fff;
+      --bg:#f3f3f3;
+      --bg-2:#f3f4f6;
+      --bg-3:#eef0f3;
+      --bg-4:#fafafa;
+      --bg-5:#f4f5f7;
+      --danger:#a10;
+      --ok:#0a7;
+      --ok-alt:#2a7;
+      --shadow:0 10px 30px rgba(var(--pink-rgb),.10);
+      --shadow-ui:0 1px 3px rgba(0,0,0,.08);
+      --shadow-ui-soft:0 1px 2px rgba(0,0,0,.04);
+      --shadow-sticky:0 8px 18px rgba(0,0,0,.06);
+      --shadow-pin:0 6px 14px rgba(0,0,0,.05);
+      --radius:28px;
+      --glass:rgba(255,255,255,.62);
+      --glass-card:rgba(255,255,255,.28);
+      --glass-border:rgba(255,255,255,.82);
+      --glass-frost:rgba(255,255,255,.55);
+      --glass-highlight:rgba(255,255,255,.94);
+      --glass-shadow:0 12px 40px rgba(40,24,40,.16);
+      --glass-blur:3px;
+      --glass-blur-card:6px;
+      --glass-blur-card-export:18px;
+      --dock-bg:rgba(255,255,255,.96);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+      color:var(--ink);
+      background:var(--surface);
+    }
+
+    .app{
+      min-height:100vh;
+      min-height:100dvh;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .chrome{
+      position:sticky;top:0;z-index:20;
+      background:var(--surface);
+      border-bottom:1px solid var(--line);
+      padding:10px 14px 0;
+      padding-top:max(10px, env(safe-area-inset-top));
+    }
+    .chrome h1{
+      margin:0 0 10px;
+      font-size:17px;
+      font-weight:650;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .chrome h1 svg{width:20px;height:20px}
+    .tabs{display:flex;gap:0}
+    .tab{
+      flex:1;
+      border:0;
+      border-bottom:2px solid transparent;
+      background:none;
+      padding:10px 8px 12px;
+      font:inherit;
+      font-size:15px;
+      color:var(--muted);
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+    }
+    .tab svg{width:16px;height:16px}
+    .tab.is-on{
+      color:var(--ink-strong);
+      font-weight:650;
+      border-bottom-color:var(--ink-strong);
+    }
+
+    .editor{
+      flex:1;
+      padding:14px 14px 88px;
+      max-width:560px;
+      width:100%;
+    }
+    .week-head{margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line-ui)}
+    .week-kicker{
+      margin:0 0 4px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .week-range{
+      display:inline-block;
+      margin:0 0 12px;
+      padding:8px 12px;
+      border-radius:10px;
+      background:#ffd60a;
+      color:#111;
+      font-size:20px;
+      font-weight:800;
+      line-height:1.25;
+      letter-spacing:-0.02em;
+      box-shadow:0 1px 0 rgba(255,255,255,.55) inset;
+    }
+    .editor-label{
+      margin:4px 0 10px;
+      font-size:13px;
+      font-weight:750;
+      color:var(--muted-2);
+    }
+    .editor-label span{font-weight:600;color:var(--muted)}
+    .rare-box{margin-top:18px;border-style:dashed}
+    .rare-box > summary .sum-text{color:var(--muted-3);font-weight:650}
+    .poster-style-field{margin:0 0 16px}
+    .style-seg{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      border:1px solid var(--line-strong);
+      border-radius:10px;
+      overflow:hidden;
+    }
+    .style-seg button{
+      border:0;
+      background:var(--surface);
+      padding:10px 10px 11px;
+      font:inherit;
+      font-size:14px;
+      font-weight:750;
+      min-height:56px;
+      cursor:pointer;
+      line-height:1.2;
+    }
+    .style-seg button + button{border-left:1px solid var(--line-strong)}
+    .style-seg button span{
+      display:block;
+      margin-top:3px;
+      font-size:11px;
+      font-weight:600;
+      color:var(--muted);
+    }
+    .style-seg button.is-on{background:var(--ink-strong);color:var(--surface)}
+    .style-seg button.is-on span{color:rgba(255,255,255,.78)}
+    .field{margin:0 0 12px}
+    .field label{
+      display:block;
+      font-size:13px;
+      margin-bottom:6px;
+      color:var(--muted-2);
+    }
+    .file-ok{font-size:12px;color:var(--ok-alt);margin-top:4px}
+    .size-hint{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--muted);font-weight:600}
+    .field input,.field textarea,.field select{
+      width:100%;
+      border:1px solid var(--line-strong);
+      border-radius:6px;
+      padding:11px 12px;
+      font:inherit;
+      font-size:16px;
+      background:var(--surface);
+      appearance:none;
+    }
+    .row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .file-ok{display:block;margin-top:4px;font-size:12px;color:var(--ok)}
+    details.box{
+      border:1px solid var(--line);
+      border-radius:6px;
+      margin:0 0 10px;
+      background:var(--surface);
+    }
+    details.box > summary{
+      list-style:none;
+      cursor:pointer;
+      padding:12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    details.box > summary .sum-main{flex:1;min-width:0}
+    details.box > summary .sum-name{
+      display:block;
+      font-size:16px;
+      font-weight:700;
+      line-height:1.3;
+    }
+    details.box > summary .sum-kicker{
+      display:block;
+      font-size:11px;
+      font-weight:800;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+      margin-bottom:3px;
+      color:var(--muted-4);
+    }
+    details.box > summary .sum-week{
+      display:flex;
+      flex-wrap:wrap;
+      gap:4px;
+      margin-top:8px;
+    }
+    .doc-card{
+      border:1px solid var(--line);
+      border-radius:6px;
+      margin:0 0 10px;
+      background:var(--surface);
+      overflow:hidden;
+    }
+    .doc-card.doc-tone-0{border-left:5px solid var(--pink)}
+    .doc-card.doc-tone-1{border-left:5px solid var(--tone-1)}
+    .doc-card.doc-tone-2{border-left:5px solid var(--tone-2)}
+    .doc-card-head{
+      display:flex;
+      align-items:flex-start;
+      gap:8px;
+      padding:12px 12px 0;
+    }
+    .doc-card .sum-week{
+      display:grid;
+      grid-template-columns:repeat(7,minmax(0,1fr));
+      gap:6px;
+      padding:10px 12px 12px;
+    }
+    .sum-chip{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:44px;
+      width:100%;
+      padding:6px 2px;
+      border-radius:10px;
+      border:1px solid var(--line-ui-3);
+      font:inherit;
+      font-size:12px;
+      font-weight:800;
+      line-height:1.15;
+      background:var(--bg-3);
+      color:var(--muted-2);
+      cursor:pointer;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .sum-chip small{
+      display:block;
+      margin-top:2px;
+      font-size:9px;
+      font-weight:700;
+      opacity:.85;
+    }
+    .sum-chip.is-off{
+      background:rgba(170,17,0,.08);
+      color:var(--danger);
+      border-color:rgba(170,17,0,.18);
+    }
+    .sum-chip.is-pk{
+      background:var(--pink-soft);
+      color:var(--pink);
+      border-color:var(--pink-line);
+      cursor:default;
+      opacity:.85;
+    }
+    .sum-chip.is-work{
+      background:rgba(10,119,119,.1);
+      color:var(--ok);
+      border-color:rgba(10,119,119,.22);
+    }
+    .sum-chip.is-work.is-hl{
+      background:#fff3b0;
+      color:#7a6200;
+      border-color:#e6c200;
+    }
+    .sum-chip:disabled{pointer-events:none}
+    .doc-more{
+      border-top:1px solid var(--line-ui);
+      margin:0;
+    }
+    .doc-more > summary{
+      list-style:none;
+      cursor:pointer;
+      padding:12px 14px;
+      font-size:14px;
+      font-weight:650;
+      color:var(--muted-2);
+    }
+    .doc-more > summary::-webkit-details-marker{display:none}
+    .doc-more > summary::after{content:"▾";float:right;color:var(--muted-4)}
+    .doc-more[open] > summary::after{content:"▴"}
+    .doc-more .box-body{padding:0 12px 14px}
+
+    .day-sheet[hidden]{display:none!important}
+    .day-sheet{
+      position:fixed;
+      inset:0;
+      z-index:80;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+    }
+    .day-sheet-backdrop{
+      position:absolute;
+      inset:0;
+      background:rgba(17,17,17,.42);
+    }
+    .day-sheet-panel{
+      position:relative;
+      width:min(560px,100%);
+      max-height:min(92dvh,920px);
+      overflow:auto;
+      background:var(--surface);
+      border-radius:20px 20px 0 0;
+      padding:14px 14px calc(18px + env(safe-area-inset-bottom));
+      box-shadow:0 -12px 40px rgba(0,0,0,.18);
+    }
+    .day-sheet-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin:0 0 14px;
+    }
+    .day-sheet-head strong{
+      display:block;
+      font-size:18px;
+      font-weight:800;
+      line-height:1.25;
+    }
+    .day-sheet-head span{
+      display:block;
+      margin-top:3px;
+      font-size:13px;
+      color:var(--muted);
+      font-weight:600;
+    }
+    .day-sheet-close{
+      border:0;
+      background:var(--bg-3);
+      border-radius:999px;
+      min-width:44px;
+      min-height:44px;
+      font:inherit;
+      font-size:18px;
+      cursor:pointer;
+    }
+    .day-sheet .seg{
+      grid-template-columns:1fr;
+      max-width:none;
+    }
+    .day-sheet .seg button{
+      min-height:52px;
+      font-size:16px;
+      border-right:0;
+      border-bottom:1px solid var(--line-strong);
+    }
+    .day-sheet .seg button:last-child{border-bottom:0}
+    .day-sheet .slot-card{margin-top:12px}
+    .day-sheet-done{
+      margin-top:16px;
+      width:100%;
+    }
+    details.box > summary .sum-text{flex:1}
+    details.box > summary svg:first-child{width:18px;height:18px;flex:0 0 18px;color:var(--muted-2);margin-top:2px}
+    details.box > summary::-webkit-details-marker{display:none}
+    details.box > summary::after{content:"▾";color:var(--muted-4);font-weight:400;margin-top:2px}
+    details.box[open] > summary::after{content:"▴"}
+    .sum-num{
+      width:36px;height:36px;border-radius:50%;
+      display:grid;place-items:center;
+      font-weight:800;font-size:14px;
+      flex:0 0 36px;
+      background:var(--bg);color:var(--muted-2);
+    }
+    details.box.doc-tone-0{border-left:5px solid var(--pink)}
+    details.box.doc-tone-0 .sum-num,
+    .doc-card.doc-tone-0 .sum-num{background:rgba(var(--pink-rgb),.12);color:var(--pink)}
+    details.box.doc-tone-0 .sum-kicker{color:var(--pink)}
+    details.box.doc-tone-0[open]{background:var(--tone-0-open)}
+    details.box.doc-tone-1{border-left:5px solid var(--tone-1)}
+    details.box.doc-tone-1 .sum-num,
+    .doc-card.doc-tone-1 .sum-num{background:var(--tone-1-bg);color:var(--tone-1-text)}
+    details.box.doc-tone-1 .sum-kicker{color:var(--tone-1-text)}
+    details.box.doc-tone-1[open]{background:var(--tone-1-open)}
+    details.box.doc-tone-2{border-left:5px solid var(--tone-2)}
+    details.box.doc-tone-2 .sum-num,
+    .doc-card.doc-tone-2 .sum-num{background:var(--tone-2-bg);color:var(--tone-2-text)}
+    details.box.doc-tone-2 .sum-kicker{color:var(--tone-2-text)}
+    details.box.doc-tone-2[open]{background:var(--tone-2-open)}
+    .doc-card{scroll-margin-top:calc(var(--chrome-h, 96px) + 8px)}
+    .doc-card .sum-main{flex:1;min-width:0}
+    .doc-card .sum-kicker{
+      display:block;
+      font-size:11px;
+      font-weight:800;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+      margin-bottom:3px;
+      color:var(--muted-4);
+    }
+    .doc-card.doc-tone-0 .sum-kicker{color:var(--pink)}
+    .doc-card.doc-tone-1 .sum-kicker{color:var(--tone-1-text)}
+    .doc-card.doc-tone-2 .sum-kicker{color:var(--tone-2-text)}
+    .doc-card .sum-name{
+      display:block;
+      font-size:16px;
+      font-weight:700;
+      line-height:1.3;
+    }
+    .box-body{padding:0 12px 14px;border-top:1px solid var(--line-soft)}
+    .section-label{
+      margin:12px 0 2px;
+      font-size:13px;
+      font-weight:700;
+    }
+    .hol-days{
+      display:grid;
+      grid-template-columns:repeat(7,minmax(0,1fr));
+      gap:6px;
+      margin:8px 0 12px;
+    }
+    .hol-days label{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:4px;
+      border:1px solid var(--line-strong);
+      border-radius:8px;
+      padding:8px 2px;
+      font-size:11px;
+      font-weight:700;
+      cursor:pointer;
+      text-align:center;
+    }
+    .hol-days label.is-on{
+      background:var(--ink-strong);
+      color:var(--surface);
+      border-color:var(--ink-strong);
+    }
+    .hol-days input{width:16px;height:16px;accent-color:var(--ink-strong)}
+    .holiday-hint{
+      margin:10px 0 0;
+      padding:8px 10px;
+      background:var(--clinic-bg);
+      border:1px solid var(--clinic-line);
+      border-radius:8px;
+      font-size:13px;
+      color:var(--clinic-dark);
+      line-height:1.4;
+    }
+    .holiday-hint[hidden]{display:none}
+    details.inner{
+      margin-top:12px;
+      border-top:1px solid var(--line-soft);
+      padding-top:8px;
+    }
+    details.inner > summary{
+      cursor:pointer;
+      font-size:14px;
+      color:var(--muted-2);
+      padding:6px 0;
+    }
+
+    .btn{
+      border:1px solid var(--line-strong);
+      background:var(--surface);
+      border-radius:8px;
+      padding:10px 12px;
+      font:inherit;
+      font-size:15px;
+      cursor:pointer;
+      min-height:44px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+    .btn svg{width:18px;height:18px;flex:0 0 18px;pointer-events:none}
+    .tab svg,.chrome h1 svg{pointer-events:none}
+    .btn-dark{background:var(--ink-strong);color:var(--surface);border-color:var(--ink-strong)}
+    .btn-text{border:0;background:none;color:var(--danger);min-height:auto;padding:6px}
+    button,label,summary{-webkit-tap-highlight-color:transparent}
+    .hol-days label{
+      min-height:48px;
+      justify-content:center;
+      padding:10px 2px;
+      font-size:13px;
+      user-select:none;
+      position:relative;
+    }
+    .hol-days input{
+      position:absolute;opacity:0;pointer-events:none;width:0;height:0;
+    }
+    .hol-extra[hidden]{display:none}
+    .slot-card{
+      margin-top:10px;
+      padding:10px;
+      border:1px solid var(--line-soft);
+      border-radius:10px;
+      background:var(--bg-4);
+    }
+    .slot-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      margin-bottom:8px;
+    }
+    .slot-head b{font-size:14px}
+    @media (max-width:430px){
+      .slot-head{flex-direction:column;align-items:stretch}
+      .mini-seg{max-width:none;min-width:0}
+    }
+    .mini-seg{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      border:1px solid var(--line-strong);
+      border-radius:8px;
+      overflow:hidden;
+      min-width:150px;
+      flex:1;
+      max-width:220px;
+    }
+    .mini-seg button{
+      border:0;
+      background:var(--surface);
+      padding:8px 8px;
+      min-height:40px;
+      font:inherit;
+      font-size:13px;
+      font-weight:650;
+      cursor:pointer;
+    }
+    .mini-seg button + button{border-left:1px solid var(--line-strong)}
+    .mini-seg button.is-on{background:var(--ink-strong);color:var(--surface)}
+    .slot-times{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+    }
+    .slot-times[hidden],.slot-offkind[hidden]{display:none}
+    .slot-times label,.extra-range label{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      font-size:12px;
+      color:var(--muted);
+      min-width:0;
+    }
+    .slot-times input,.extra-range input{width:100%}
+    .note-mark-field .size-hint{margin:0 0 10px}
+    .note-mark{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .note-mark-none{
+      align-self:flex-start;
+      border:1px solid var(--line-ui-3);
+      background:var(--bg-4);
+      color:var(--muted-2);
+      border-radius:999px;
+      min-height:34px;
+      padding:0 14px;
+      font:inherit;
+      font-size:13px;
+      font-weight:650;
+      cursor:pointer;
+      transition:background .15s ease,color .15s ease,border-color .15s ease;
+    }
+    .note-mark-none.is-on{
+      background:#111;
+      border-color:#111;
+      color:#fff;
+    }
+    .note-mark-days{
+      display:grid;
+      grid-template-columns:repeat(7,minmax(0,1fr));
+      gap:6px;
+      padding:6px;
+      border-radius:14px;
+      background:linear-gradient(180deg,#fafafa 0%,#f3f4f6 100%);
+      border:1px solid var(--line-ui-2);
+    }
+    .note-mark-days button{
+      position:relative;
+      border:0;
+      background:transparent;
+      color:var(--muted-2);
+      border-radius:10px;
+      min-height:42px;
+      padding:0 2px;
+      font:inherit;
+      font-size:13px;
+      font-weight:750;
+      letter-spacing:.02em;
+      cursor:pointer;
+      line-height:1;
+      transition:background .15s ease,color .15s ease,box-shadow .15s ease,transform .12s ease;
+    }
+    .note-mark-days button.is-on{
+      background:var(--pink);
+      color:#fff;
+      box-shadow:0 1px 0 rgba(255,255,255,.28) inset, 0 4px 12px rgba(var(--pink-rgb),.32);
+    }
+    .note-mark-days button.is-on::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      bottom:7px;
+      width:3px;height:3px;
+      margin-left:-1.5px;
+      border-radius:50%;
+      background:#fff;
+    }
+    .note-mark-days button:active{transform:scale(.96)}
+
+    .day-row{padding:14px 0;border-top:1px solid var(--line-soft)}
+    .day-row:first-child{border-top:0}
+    .day-top{
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+      gap:8px;
+      margin-bottom:8px;
+    }
+    .day-top b{font-size:15px;font-weight:700}
+    .seg{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      border:1px solid var(--line-strong);
+      border-radius:10px;
+      overflow:hidden;
+    }
+    .seg button{
+      border:0;
+      border-right:1px solid var(--line-strong);
+      border-bottom:1px solid var(--line-strong);
+      background:var(--surface);
+      padding:8px 6px;
+      font:inherit;
+      font-size:13px;
+      font-weight:700;
+      min-height:48px;
+      cursor:pointer;
+    }
+    .seg button:nth-child(2n){border-right:0}
+    .seg button:nth-child(n+3){border-bottom:0}
+    .seg button.is-on{background:var(--ink-strong);color:var(--surface)}
+    .extra{display:none;gap:8px}
+    .day-row[data-type="range"] .extra-range{display:grid;grid-template-columns:1fr 1fr}
+    .day-row[data-type="weekend"] .extra-weekend{display:block}
+    .slot-line{
+      display:grid;
+      grid-template-columns:52px 1fr 1fr auto;
+      gap:6px;
+      align-items:center;
+      margin-top:8px;
+      font-size:13px;
+    }
+    .slot-kind{grid-column:2 / -1}
+    .slot-kind select{
+      width:100%;
+      border:1px solid var(--line-strong);
+      border-radius:6px;
+      padding:8px 10px;
+      font:inherit;
+      font-size:14px;
+      min-height:40px;
+    }
+    .slot-line input[type="time"]{padding:8px 6px;font-size:16px;min-height:42px}
+    .chk{
+      display:flex;align-items:center;gap:4px;
+      white-space:nowrap;font-size:13px;
+    }
+    .chk input{width:18px;height:18px}
+    @media (max-width:430px){
+      .slot-line{grid-template-columns:40px 1fr 1fr; }
+      .slot-line .chk{grid-column:2 / span 2;justify-self:start}
+    }
+
+    @media (max-width:959px){
+      body{background:var(--bg-2)}
+      button,label,summary{touch-action:manipulation}
+      .chrome{
+        background:var(--surface);
+        padding:12px 14px 10px;
+        padding-top:max(12px, env(safe-area-inset-top));
+      }
+      .chrome h1{margin:0 0 12px;font-size:18px}
+      .tabs{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:4px;
+        padding:4px;
+        margin:0;
+        background:var(--bg-3);
+        border-radius:12px;
+      }
+      .tab{
+        border:0;
+        border-radius:10px;
+        min-height:42px;
+        padding:8px 10px;
+        font-size:15px;
+        font-weight:650;
+        color:var(--muted-3);
+      }
+      .tab.is-on{
+        background:var(--surface);
+        color:var(--ink-strong);
+        border-bottom-color:transparent;
+        box-shadow:var(--shadow-ui);
+      }
+      .editor{
+        padding:12px 12px 108px;
+        max-width:none;
+      }
+      .week-head{
+        margin:0 0 12px;
+        padding:14px;
+        border:1px solid var(--line-ui-2);
+        border-radius:16px;
+        background:var(--surface);
+      }
+      .week-range{font-size:18px;margin-bottom:10px;padding:8px 12px}
+      .doc-card{
+        border-radius:16px;
+        margin:0 0 12px;
+        box-shadow:var(--shadow-ui-soft);
+      }
+      .doc-card-head{padding:14px 14px 0}
+      .doc-card .sum-week{padding:10px 12px 14px;gap:5px}
+      .sum-chip{min-height:52px;border-radius:12px;font-size:13px}
+      .sum-chip small{font-size:10px}
+      .day-sheet-panel{border-radius:22px 22px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom))}
+      .field label{font-size:13px;font-weight:650;margin-bottom:6px}
+      .field input,.field textarea,.field select{
+        min-height:48px;
+        border-radius:12px;
+        border-color:var(--line-ui-3);
+        padding:12px 14px;
+      }
+      .field textarea{min-height:76px}
+      details.box{
+        border:1px solid var(--line-ui-2);
+        border-radius:16px;
+        margin:0 0 12px;
+        box-shadow:var(--shadow-ui-soft);
+      }
+      details.box[open]{border-color:var(--line-ui-4)}
+      details.box[open] > summary{
+        position:sticky;
+        top:var(--chrome-h, 96px);
+        z-index:12;
+        box-shadow:var(--shadow-sticky);
+      }
+      details.box.doc-tone-0[open] > summary{background:var(--tone-0-open)}
+      details.box.doc-tone-1[open] > summary{background:var(--tone-1-open)}
+      details.box.doc-tone-2[open] > summary{background:var(--tone-2-open)}
+      details.box > summary{
+        min-height:56px;
+        padding:14px 16px;
+      }
+      details.box > summary .sum-name{font-size:15.5px}
+      details.box > summary .sum-text{font-size:15px;font-weight:650}
+      .box-body{padding:2px 12px 16px}
+      .section-label{margin:14px 0 8px;font-size:13px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+      .hol-days{gap:8px;margin:0 0 12px}
+      .hol-days label{
+        min-height:54px;
+        border-radius:12px;
+        font-size:14px;
+        border-color:var(--line-ui-3);
+        background:var(--surface);
+      }
+      .day-row,.day-row:first-child{
+        margin-top:10px;
+        padding:12px;
+        border:1px solid var(--line-ui-5);
+        border-radius:14px;
+        background:var(--bg-4);
+      }
+      .day-row:first-child{margin-top:8px}
+      .day-top{margin-bottom:0;gap:10px}
+      .day-top b{font-size:16px}
+      .extra-range,.extra-weekend{margin-top:10px}
+      .slot-times input,.extra-range input{
+        min-height:48px;
+        font-size:16px;
+        border:1px solid var(--line-ui-3);
+        border-radius:10px;
+        padding:10px 8px;
+        background:var(--surface);
+      }
+      .slot-card{
+        margin-top:8px;
+        padding:12px;
+        border-radius:12px;
+        background:var(--surface);
+        border-color:var(--line-ui-2);
+      }
+      .mini-seg{
+        max-width:none;
+        min-width:0;
+        border-radius:10px;
+      }
+      .mini-seg button{min-height:46px;font-size:14px}
+      .note-mark-none{min-height:38px;font-size:14px;padding:0 16px}
+      .note-mark-days{
+        gap:5px;
+        padding:7px;
+        border-radius:16px;
+      }
+      .note-mark-days button{
+        min-height:46px;
+        border-radius:12px;
+        font-size:13px;
+      }
+      .holiday-hint{border-radius:12px;padding:10px 12px;font-size:14px}
+      .btn{min-height:48px;border-radius:12px;font-weight:650}
+      .btn-text{min-height:44px;padding:10px;width:100%;justify-content:center}
+      .dock{
+        gap:10px;
+        padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+        background:var(--dock-bg);
+      }
+      .dock .btn{min-height:50px;font-size:16px;font-weight:750}
+      .preview-wrap{padding:12px 12px 108px}
+    }
+
+    .dock{
+      position:fixed;left:0;right:0;bottom:0;z-index:30;
+      display:flex;gap:8px;
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      background:var(--surface);
+      border-top:1px solid var(--line);
+    }
+    .dock .btn{flex:1}
+
+    .preview-wrap{
+      display:none;
+      flex:1;
+      overflow:auto;
+      background:var(--bg);
+      padding:12px 12px 88px;
+    }
+    .preview-frame{width:100%;overflow:hidden}
+    .preview-scale{width:1080px;transform-origin:top left}
+    .export-stage{
+      position:fixed;
+      left:0;
+      top:0;
+      width:1080px;
+      transform:translateX(-110vw);
+      opacity:0;
+      pointer-events:none;
+      z-index:-1;
+      overflow:visible;
+    }
+    .export-stage .poster{
+      width:1080px;
+      height:1350px;
+      transform:none;
+    }
+
+    .app[data-view="preview"] .editor{display:none}
+    .app[data-view="preview"] .preview-wrap{display:block}
+
+    @media (min-width:960px){
+      .app{
+        display:grid;
+        grid-template-columns:400px 1fr;
+        grid-template-rows:auto 1fr;
+        height:100vh;
+      }
+      .chrome{grid-column:1;grid-row:1}
+      .editor{
+        grid-column:1;grid-row:2;
+        overflow:auto;
+        max-width:none;
+        padding-bottom:20px;
+      }
+      .preview-wrap{
+        display:block !important;
+        grid-column:2;
+        grid-row:1 / span 2;
+        padding:20px 20px 20px;
+      }
+      .dock{
+        position:static;
+        grid-column:1;
+        border-top:0;
+        padding:0 14px 16px;
+      }
+      .tabs{display:none}
+      .app[data-view="preview"] .editor{display:block}
+      details.box[open] > summary{
+        position:sticky;
+        top:0;
+        z-index:5;
+        box-shadow:var(--shadow-pin);
+      }
+      details.box.doc-tone-0[open] > summary{background:var(--tone-0-open)}
+      details.box.doc-tone-1[open] > summary{background:var(--tone-1-open)}
+      details.box.doc-tone-2[open] > summary{background:var(--tone-2-open)}
+      .day-sheet{align-items:center;padding:24px}
+      .day-sheet-panel{
+        border-radius:20px;
+        max-height:min(86vh,820px);
+        box-shadow:0 24px 60px rgba(0,0,0,.22);
+      }
+    }
+
+    .poster{
+      --poster-edge-y:20px;
+      --poster-edge-x:34px;
+      --poster-section-gap:36px;
+      --cards-gap:20px;
+      --doctor-photo-col:142px;
+      --poster-bg-blur:3px;
+      --poster-bg-scale:1.02;
+      width:1080px;
+      height:1350px;
+      box-sizing:border-box;
+      padding:var(--poster-edge-y) var(--poster-edge-x) var(--poster-edge-y);
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      font-family:"Be Vietnam Pro",system-ui,sans-serif;
+      background:var(--bg-5);
+    }
+    .poster-bg{
+      position:absolute;
+      inset:0;
+      background-image:var(--poster-bg);
+      background-size:cover;
+      background-position:center;
+      opacity:0;
+      pointer-events:none;
+      z-index:0;
+      transform-origin:center center;
+    }
+    .poster.has-bg{background:var(--ink-strong)}
+    .poster.has-bg .poster-bg{
+      opacity:1;
+      filter:blur(var(--poster-bg-blur)) saturate(1.04);
+      transform:scale(var(--poster-bg-scale));
+    }
+    .poster.has-bg .poster-bg::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:rgba(20,16,24,.08);
+      pointer-events:none;
+    }
+
+    .glass{
+      position:relative;
+      background:var(--glass);
+      backdrop-filter:blur(var(--glass-blur)) saturate(1.25);
+      -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.25);
+      border:1px solid var(--glass-border);
+      box-shadow:
+        var(--glass-shadow),
+        inset 0 1px 0 var(--glass-highlight);
+    }
+    .glass-frost{
+      display:none;
+      position:absolute;
+      inset:0;
+      overflow:hidden;
+      border-radius:inherit;
+      pointer-events:none;
+      z-index:0;
+    }
+    .glass-frost-inner{
+      position:absolute;
+      background-size:cover;
+      background-position:center;
+      background-repeat:no-repeat;
+      filter:blur(var(--glass-blur)) saturate(1.15);
+    }
+    .glass-frost::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:var(--glass-frost);
+    }
+    .poster.is-export.has-bg .glass{
+      background:transparent;
+      backdrop-filter:none;
+      -webkit-backdrop-filter:none;
+    }
+    .poster.is-export.has-bg .glass-frost{display:block}
+    .glass > :not(.glass-frost){position:relative;z-index:1}
+    .doctor-main.glass{
+      background:var(--glass-card);
+      backdrop-filter:blur(var(--glass-blur-card)) saturate(1.15);
+      -webkit-backdrop-filter:blur(var(--glass-blur-card)) saturate(1.15);
+    }
+    .poster.is-export.has-bg .doctor-main .glass-frost::after{
+      background:var(--glass-frost);
+    }
+    .doctor-main .glass-frost-inner{
+      filter:blur(var(--glass-blur-card-export)) saturate(1.15);
+    }
+
+    .topbar{
+      display:grid;
+      grid-template-columns:minmax(240px,280px) minmax(0,1fr);
+      gap:10px;
+      align-items:stretch;
+      position:relative;
+      z-index:1;
+      flex:0 0 auto;
+      padding:0 12px 0;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+      padding:7px 12px 7px 8px;
+      border-radius:18px;
+      overflow:hidden;
+    }
+    .brand-logo{
+      width:54px;
+      height:54px;
+      border-radius:50%;
+      background:var(--pink);
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      flex:0 0 54px;
+    }
+    .brand-logo img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    .brand-fallback{
+      width:100%;height:100%;border-radius:50%;
+      display:grid;place-items:center;
+      color:var(--surface);font-weight:800;font-size:16px;
+    }
+    .brand-text{
+      display:flex;
+      flex-direction:column;
+      gap:1px;
+      min-width:0;
+    }
+    .brand-text small{
+      display:block;
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:.35px;
+      color:var(--text);
+      line-height:1.2;
+    }
+    .brand-text strong{
+      display:block;
+      color:var(--pink);
+      font-size:15px;
+      line-height:1.15;
+      font-weight:800;
+    }
+    .title-wrap{
+      text-align:center;
+      padding:6px 14px 7px;
+      border-radius:18px;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      min-width:0;
+    }
+    .title{
+      margin:0;
+      font-size:42px;
+      line-height:1;
+      letter-spacing:-1px;
+      font-weight:800;
+      color:var(--pink);
+    }
+    .date-line{
+      display:block;
+      text-align:center;
+      margin:5px 0 0;
+      font-size:14px;
+      font-weight:700;
+      color:var(--ink-strong);
+      line-height:1.3;
+    }
+    .date-line strong{
+      color:var(--pink);
+      font-size:18px;
+      font-weight:800;
+    }
+    .cards{
+      display:flex;
+      flex-direction:column;
+      gap:var(--cards-gap);
+      margin-top:var(--poster-section-gap);
+      padding:0 10px;
+      position:relative;
+      z-index:8;
+      flex:1 1 0%;
+      min-height:0;
+      overflow:hidden;
+    }
+    .doctor-card{
+      display:grid;
+      grid-template-columns:var(--doctor-photo-col) minmax(0,1fr);
+      align-items:stretch;
+      border-radius:0;
+      overflow:hidden;
+      flex:1 1 0;
+      min-height:0;
+      max-height:100%;
+      background:transparent;
+    }
+    .doctor-visual{
+      position:relative;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      align-self:stretch;
+      padding:2px 0;
+      background:transparent;
+      min-width:0;
+      min-height:0;
+      overflow:hidden;
+      z-index:20;
+    }
+    .doctor-visual::before{display:none}
+    .doctor-photo{
+      position:absolute;
+      left:50%;
+      top:50%;
+      display:block;
+      width:146px;
+      height:auto;
+      max-width:100%;
+      max-height:100%;
+      object-fit:contain;
+      object-position:center center;
+      background:transparent;
+      border:0;
+      border-radius:0;
+      transform:translate(-50%,-50%);
+      filter:drop-shadow(0 8px 14px rgba(40,24,40,.2));
+      pointer-events:none;
+      z-index:21;
+    }
+    .doctor-photo-fallback{
+      width:88px;
+      height:88px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      font-weight:800;
+      color:var(--pink);
+      font-size:26px;
+      background:var(--pink-tint);
+      flex-shrink:0;
+    }
+    .doctor-main{
+      position:relative;
+      z-index:1;
+      min-width:0;
+      min-height:0;
+      padding:5px 7px 5px 4px;
+      display:flex;
+      flex-direction:column;
+      border-radius:20px;
+      overflow:hidden;
+    }
+    .doctor-info{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      align-items:stretch;
+      flex:0 0 auto;
+      min-height:0;
+      padding:0;
+      margin:0 0 8px;
+    }
+    .doctor-name{
+      display:flex;
+      align-items:center;
+      width:100%;
+      box-sizing:border-box;
+      margin:0;
+      padding:10px 10px;
+      font-size:21px;
+      line-height:1.2;
+      text-shadow:0 1px 0 rgba(0,0,0,.12);
+      color:var(--surface);
+      font-weight:800;
+      letter-spacing:-.015em;
+      background:var(--pink);
+      border-radius:10px;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+    }
+    .doctor-cred{
+      list-style:none;
+      margin:0;
+      background:#f8f9fb;
+      border:1px solid #e2e4ea;
+      border-radius:10px;
+      padding:6px 9px 6px 11px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:5px;
+      min-width:0;
+    }
+    .doctor-cred li{
+      position:relative;
+      padding-left:14px;
+      font-size:15px;
+      font-weight:600;
+      color:#1a1a1f;
+      line-height:1.42;
+      overflow-wrap:break-word;
+      word-break:normal;
+    }
+    .doctor-cred li:first-child{
+      font-size:16px;
+      font-weight:800;
+      color:#101014;
+      letter-spacing:-.01em;
+      line-height:1.35;
+      padding-bottom:2px;
+      margin-bottom:1px;
+      border-bottom:1px solid #e4e7ed;
+    }
+    .doctor-cred li:first-child::before{
+      color:var(--weekday-head);
+      font-size:12px;
+      top:.42em;
+    }
+    .doctor-cred li:last-child{
+      font-weight:650;
+      color:#2a2a30;
+    }
+    .doctor-cred li::before{
+      content:"•";
+      position:absolute;
+      left:0;
+      top:.38em;
+      color:var(--pink);
+      font-size:11px;
+      font-weight:800;
+      line-height:1;
+    }
+    .poster.is-export .doctor-cred,
+    .poster.is-export .doctor-cred li{
+      font-family:"Be Vietnam Pro",Arial,sans-serif;
+    }
+    .table-shell{
+      overflow:hidden;
+      min-width:0;
+      min-height:0;
+      flex:1 1 0%;
+      display:flex;
+      flex-direction:column;
+      border:0;
+      border-radius:0;
+      background:transparent;
+    }
+    .schedule{
+      display:grid;
+      grid-template-columns:repeat(7,minmax(0,1fr));
+      align-items:stretch;
+      gap:3px;
+      flex:1 1 0%;
+      min-height:0;
+      min-width:0;
+      overflow:hidden;
+    }
+    .day{
+      display:grid;
+      grid-template-rows:34px minmax(0,1fr);
+      gap:3px;
+      min-width:0;
+      min-height:0;
+      border:0;
+      text-align:center;
+      background:transparent;
+      overflow:hidden;
+    }
+    .day:nth-child(even){background:transparent}
+    .day:last-child,.clinic-closed:last-child{border-right:none}
+    .day-head{
+      box-sizing:border-box;
+      height:34px;
+      padding:0 3px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--surface);
+      background:var(--weekday-head);
+      border:2px solid var(--weekday-head);
+      border-radius:8px;
+      font-weight:800;
+      font-size:18px;
+      line-height:1;
+      letter-spacing:-0.04em;
+      white-space:nowrap;
+      overflow:hidden;
+    }
+    .day:nth-child(6) .day-head,
+    .day:nth-child(7) .day-head{
+      background:#fff;
+      color:var(--pink);
+      border:2.5px solid var(--pink);
+      border-radius:999px;
+    }
+    .day-body{
+      box-sizing:border-box;
+      min-height:0;
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+      justify-content:center;
+      gap:2px;
+      padding:4px 2px;
+      font-size:18px;
+      font-weight:800;
+      background:#fff;
+      border:2px solid var(--pink);
+      border-radius:10px;
+      box-shadow:none;
+      overflow:hidden;
+    }
+    .day-body:not(.weekend){
+      align-items:center;
+      justify-content:center;
+      padding:4px 2px;
+    }
+    .off{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:3px;
+      color:var(--ink-soft);
+      font-weight:800;
+      line-height:1.05;
+    }
+    .off-who{
+      font-size:16px;
+      font-weight:800;
+      color:#111;
+      letter-spacing:0;
+      line-height:1.1;
+    }
+    .off-word{
+      font-size:28px;
+      font-weight:800;
+      color:var(--pink);
+      line-height:.92;
+      padding-bottom:3px;
+      border-bottom:4px solid var(--pink);
+    }
+    .off-sm{
+      gap:2px;
+      white-space:normal;
+    }
+    .off-sm .off-who{font-size:17px;color:#111}
+    .off-sm .off-word{font-size:28px;padding-bottom:2px;border-bottom-width:3px;color:var(--pink);border-bottom-color:var(--pink)}
+    .time{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:0;
+      font-size:30px;
+      line-height:.96;
+      letter-spacing:-.05em;
+      font-weight:800;
+      color:var(--pink);
+      text-shadow:0 1px 1px rgba(0,0,0,.25);
+    }
+    .time-h{display:block}
+    .time-dash{
+      display:block;
+      font-size:17px;
+      line-height:1;
+      margin:0 0 1px;
+      font-weight:800;
+      opacity:1;
+      letter-spacing:0;
+      color:var(--pink);
+    }
+    .time-sm{font-size:26px;letter-spacing:-.04em}
+    .time-sm .time-dash{font-size:15px;margin:0 0 1px}
+    .day-body.weekend{
+      display:grid;
+      grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+      gap:10px;
+      padding:7px 5px 8px;
+      height:100%;
+      overflow:hidden;
+      align-content:stretch;
+      justify-items:stretch;
+    }
+    .we-block{
+      min-height:0;
+      display:grid;
+      grid-template-rows:auto minmax(0,1fr);
+      align-content:start;
+      justify-items:center;
+      padding:5px 4px 4px;
+      border-radius:8px;
+      overflow:hidden;
+      box-sizing:border-box;
+    }
+    .we-am{background:transparent}
+    .we-pm{background:rgba(var(--pink-rgb),.09)}
+    .we-tag{
+      grid-row:1;
+      flex:0 0 auto;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:22px;
+      min-width:56px;
+      max-width:100%;
+      margin:0 0 7px;
+      padding:4px 11px 5px;
+      border-radius:999px;
+      border:2px solid var(--pink);
+      box-sizing:border-box;
+      background:var(--pink);
+      color:var(--surface);
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:.04em;
+      line-height:1;
+      text-transform:none;
+      white-space:nowrap;
+    }
+    .we-am .we-tag{
+      background:#fff;
+      color:var(--pink);
+    }
+    .we-pm .we-tag{
+      background:var(--pink);
+      color:var(--surface);
+    }
+    .day-body.weekend:has(> .we-solo){
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+      justify-content:stretch;
+      gap:0;
+      padding:8px 6px;
+    }
+    .we-block.we-solo{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      grid-template-rows:none;
+      flex:1 1 auto;
+      width:100%;
+      max-width:100%;
+      min-width:0;
+      min-height:0;
+      height:auto;
+      padding:10px 6px 12px;
+      box-sizing:border-box;
+      border-radius:10px;
+      background:rgba(var(--pink-rgb),.08);
+      border:1.5px solid rgba(var(--pink-rgb),.32);
+      overflow:hidden;
+    }
+    .we-block.we-solo .we-tag{
+      margin:0;
+      flex:0 0 auto;
+      min-height:24px;
+      min-width:58px;
+      font-size:13px;
+      padding:5px 10px 6px;
+    }
+    .we-block.we-solo .we-content{
+      grid-row:auto;
+      flex:0 0 auto;
+      align-self:center;
+      width:100%;
+      min-width:0;
+      min-height:0;
+      overflow:visible;
+      padding:0;
+      box-sizing:border-box;
+    }
+    .we-block.we-solo .time{
+      font-size:20px;
+      line-height:1.15;
+      letter-spacing:-.03em;
+      width:auto;
+      max-width:100%;
+      overflow:visible;
+    }
+    .we-block.we-solo .time-h{
+      line-height:1.15;
+      overflow:visible;
+    }
+    .we-block.we-solo .time-dash{
+      font-size:13px;
+      line-height:1;
+      margin:2px 0;
+    }
+    .we-block.we-solo .we-content .slot-time{
+      font-size:14px;
+      letter-spacing:-.04em;
+      max-width:100%;
+      overflow:hidden;
+    }
+    .we-content{
+      grid-row:2;
+      align-self:stretch;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:100%;
+      min-height:0;
+      text-align:center;
+      line-height:1.2;
+    }
+    .day-body.weekend .we-content .slot-time{
+      display:block;
+      font-size:15px;
+      line-height:1.25;
+      letter-spacing:-.04em;
+      font-weight:800;
+      color:var(--pink);
+      white-space:nowrap;
+      max-width:100%;
+      overflow:hidden;
+    }
+    .day-body.weekend .we-content .off.off-sm{
+      display:inline-flex;
+      flex-direction:row;
+      flex-wrap:nowrap;
+      align-items:baseline;
+      justify-content:center;
+      gap:5px;
+      white-space:nowrap;
+      line-height:1.2;
+    }
+    .day-body.weekend .we-content .off-sm .off-who{
+      display:inline;
+      font-size:13px;
+      font-weight:800;
+      color:#111;
+      line-height:1.2;
+      margin:0;
+    }
+    .day-body.weekend .we-content .off-sm .off-word{
+      display:inline;
+      font-size:15px;
+      font-weight:800;
+      color:var(--pink);
+      line-height:1.15;
+      padding-bottom:1px;
+      border-bottom:2px solid var(--pink);
+    }
+    .slot{
+      flex:1 1 0;
+      display:grid;
+      grid-template-rows:auto minmax(0,1fr);
+      grid-template-columns:1fr;
+      justify-items:center;
+      align-content:stretch;
+      gap:3px;
+      width:100%;
+      min-width:0;
+      min-height:0;
+      padding:4px 3px 5px;
+      border-radius:8px;
+      background:#fff;
+      border:2px solid var(--pink);
+      box-shadow:none;
+      overflow:hidden;
+    }
+    .slot-am{
+      background:#fff;
+      border-color:var(--pink);
+    }
+    .slot-pm{
+      background:rgba(var(--pink-rgb),.10);
+      border-color:var(--pink);
+    }
+    .slot-label{
+      display:block;
+      box-sizing:border-box;
+      margin:0;
+      width:max-content;
+      max-width:calc(100% - 4px);
+      padding:2px 9px 3px;
+      border:2px solid var(--pink);
+      border-radius:999px;
+      background:var(--pink);
+      color:var(--surface);
+      font-size:13px;
+      font-weight:800;
+      letter-spacing:.3px;
+      line-height:1.1;
+      text-transform:uppercase;
+      white-space:nowrap;
+      text-align:center;
+      box-shadow:none;
+      flex:0 0 auto;
+      grid-row:1;
+      align-self:start;
+      justify-self:center;
+    }
+    .slot-pm .slot-label{
+      background:var(--pink);
+      color:var(--surface);
+      border-color:var(--pink);
+      box-shadow:none;
+    }
+    .slot-time{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-sizing:border-box;
+      width:100%;
+      max-width:100%;
+      padding:0 2px;
+      font-size:15px;
+      line-height:1.15;
+      letter-spacing:-.03em;
+      font-weight:800;
+      color:var(--pink);
+      white-space:nowrap;
+      text-align:center;
+      grid-row:2;
+      align-self:center;
+      justify-self:center;
+      min-height:0;
+    }
+    .clinic-closed{
+      min-width:0;
+      min-height:0;
+      height:100%;
+      display:grid;
+      grid-template-rows:34px minmax(0,1fr);
+      gap:3px;
+      border:0;
+      text-align:center;
+      background:transparent;
+    }
+    .clinic-days{
+      padding:6px 6px 7px;
+      background:var(--weekday-head);
+      color:var(--surface);
+      border-radius:8px;
+      font-weight:800;
+      font-size:18px;
+      line-height:1.15;
+      letter-spacing:-0.02em;
+    }
+    .clinic-body{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding:8px 10px;
+      min-height:0;
+      height:100%;
+      color:var(--pink);
+      background:#fff;
+      border:1px solid #f0d0da;
+      border-radius:8px;
+    }
+    .clinic-icon{
+      width:40px;height:40px;display:grid;place-items:center;
+      border-radius:50%;background:var(--pink);
+      color:var(--surface);flex:0 0 40px;
+    }
+    .clinic-icon svg{width:20px;height:20px;stroke:currentColor}
+    .clinic-copy{
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      justify-content:center;
+      gap:8px;
+      text-align:left;
+    }
+    .clinic-copy strong{display:block;font-size:24px;font-weight:800;color:var(--pink);line-height:1.15}
+    .clinic-resume{
+      display:inline-block;
+      padding:6px 14px;
+      border-radius:999px;
+      background:var(--pink);
+      color:var(--surface);
+      font-size:15px;
+      font-weight:800;
+      letter-spacing:.15px;
+      line-height:1.25;
+    }
+    .clinic-closed.is-md .clinic-copy strong{font-size:20px}
+    .clinic-closed.is-md .clinic-resume{font-size:13px;padding:5px 12px}
+    .clinic-closed.is-sm .clinic-days{
+      font-size:13px;
+      padding:12px 4px 11px;
+      letter-spacing:0;
+    }
+    .clinic-closed.is-sm .clinic-body{
+      flex-direction:column;
+      gap:6px;
+      padding:8px 8px;
+    }
+    .clinic-closed.is-sm .clinic-icon{
+      width:26px;height:26px;flex:0 0 26px;
+    }
+    .clinic-closed.is-sm .clinic-icon svg{width:13px;height:13px}
+    .clinic-closed.is-sm .clinic-copy{
+      align-items:center;
+      text-align:center;
+      gap:5px;
+      min-width:0;
+      width:100%;
+    }
+    .clinic-closed.is-sm .clinic-copy strong{
+      font-size:12px;
+      line-height:1.25;
+    }
+    .clinic-closed.is-sm .clinic-resume{
+      font-size:10px;
+      padding:3px 8px;
+      max-width:100%;
+      white-space:normal;
+    }
+    .doctor-special .day-head,
+    .day.doctor-special:nth-child(6) .day-head,
+    .day.doctor-special:nth-child(7) .day-head{
+      position:relative;
+      padding-right:22px;
+      background:var(--doctor);
+      color:var(--doctor-head-text);
+      border-color:var(--doctor);
+      border-radius:8px;
+    }
+    .doctor-badge{
+      position:absolute;right:6px;top:50%;transform:translateY(-50%);
+      width:18px;height:18px;border-radius:50%;
+      background:var(--ink-strong);color:var(--doctor);
+      font-size:11px;font-weight:800;line-height:18px;text-align:center;
+    }
+    .note-slot{
+      flex:0 0 auto;
+      margin-top:4px;
+      min-width:0;
+      max-height:30px;
+      overflow:hidden;
+    }
+    .note-slot:empty{display:none;margin:0;height:0;max-height:0}
+    .table-shell.has-note .day-body.weekend{
+      gap:10px;
+      padding:6px 4px 7px;
+    }
+    .table-shell.has-note .day-body.weekend:has(> .we-solo){padding:8px 5px}
+    .table-shell.has-note .we-block.we-solo{padding:8px 4px 9px;gap:6px}
+    .table-shell.has-note .we-block.we-solo .we-tag{
+      margin:0;
+      min-height:20px;
+      font-size:11px;
+      padding:3px 10px 4px;
+    }
+    .table-shell.has-note .we-block.we-solo .we-content .slot-time,
+    .table-shell.has-note .we-block.we-solo .time{font-size:18px}
+    .table-shell.has-note .we-block.we-solo .time-dash{font-size:12px}
+    .table-shell.has-note .we-block{padding:5px 3px 4px}
+    .table-shell.has-note .we-tag{
+      margin-bottom:6px;
+      min-height:19px;
+      font-size:11px;
+      padding:3px 9px 4px;
+    }
+    .table-shell.has-note .day-body.weekend .we-content .slot-time{
+      font-size:13px;
+    }
+    .table-shell.has-note .day-body.weekend .we-content .off-sm .off-who{
+      font-size:11px;
+    }
+    .table-shell.has-note .day-body.weekend .we-content .off-sm .off-word{
+      font-size:13px;
+    }
+    .table-shell.has-note .note-slot{
+      max-height:26px;
+      margin-top:3px;
+    }
+    .table-shell.has-note .doctor-note{
+      padding:4px 8px;
+      gap:6px;
+    }
+    .table-shell.has-note .doctor-note-kicker{
+      font-size:11px;
+      padding:3px 7px 4px;
+    }
+    .table-shell.has-note .doctor-note-text{
+      font-size:13px;
+      line-height:1.2;
+      -webkit-line-clamp:1;
+    }
+    .doctor-note{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin:0;
+      height:auto;
+      box-sizing:border-box;
+      padding:5px 10px;
+      background:#fffce8;
+      background-color:#fffce8;
+      border-top:0;
+      border-left:5px solid #ffd60a;
+      border-radius:8px;
+      color:#111;
+      min-width:0;
+      overflow:hidden;
+    }
+    .doctor-note-kicker{
+      flex:0 0 auto;
+      padding:4px 9px 5px;
+      border-radius:999px;
+      background:#ffd60a;
+      background-color:#ffd60a;
+      color:#111;
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:.4px;
+      line-height:1.3;
+    }
+    .doctor-note-text{
+      font-size:15px;
+      font-weight:800;
+      color:#111;
+      line-height:1.25;
+      min-width:0;
+      overflow:hidden;
+      display:-webkit-box;
+      -webkit-box-orient:vertical;
+      -webkit-line-clamp:2;
+      overflow-wrap:anywhere;
+    }
+    .doctor-note-text strong{color:#111;font-weight:800}
+    .day-row.is-holiday{display:none}
+
+    .poster.is-compact{
+      --poster-edge-y:18px;
+      --poster-section-gap:32px;
+      --cards-gap:18px;
+      --doctor-photo-col:136px;
+    }
+    .poster.is-compact-2{
+      --poster-edge-y:15px;
+      --poster-section-gap:26px;
+      --cards-gap:16px;
+      --doctor-photo-col:132px;
+    }
+
+    .poster.is-compact .cards{gap:var(--cards-gap)}
+    .poster.is-compact .footer{margin-top:var(--poster-section-gap)}
+    .poster.is-compact .doctor-info{gap:6px;margin-bottom:6px}
+    .poster.is-compact .doctor-name{font-size:18px;padding:8px 8px;line-height:1.18}
+    .poster.is-compact .doctor-cred{padding:5px 8px 5px 10px;gap:4px}
+    .poster.is-compact .doctor-cred li{font-size:13px;line-height:1.4}
+    .poster.is-compact .doctor-cred li:first-child{font-size:14px}
+    .poster.is-compact .day-head{height:30px;font-size:17px}
+    .poster.is-compact .day{grid-template-rows:30px minmax(0,1fr);gap:2px}
+    .poster.is-compact .schedule{gap:2px}
+    .poster.is-compact .time{font-size:26px}
+    .poster.is-compact .time-dash{font-size:15px}
+    .poster.is-compact .off-who{font-size:15px}
+    .poster.is-compact .off-word{font-size:24px}
+    .poster.is-compact .day-body.weekend{gap:7px;padding:4px 3px 5px}
+    .poster.is-compact .day-body.weekend:has(> .we-solo){padding:7px 4px}
+    .poster.is-compact .we-block.we-solo{padding:8px 4px 9px;gap:6px}
+    .poster.is-compact .we-block.we-solo .we-tag{margin:0;min-height:20px;font-size:12px;padding:3px 9px 4px}
+    .poster.is-compact .we-block.we-solo .time{font-size:18px}
+    .poster.is-compact .we-block.we-solo .time-dash{font-size:12px}
+    .poster.is-compact .we-block{padding:4px 3px}
+    .poster.is-compact .we-tag{margin-bottom:5px;min-height:18px;font-size:11px;padding:2px 8px 3px}
+    .poster.is-compact .day-body.weekend .we-content .slot-time{font-size:13px}
+    .poster.is-compact .day-body.weekend .we-content .off-sm .off-who{font-size:11px}
+    .poster.is-compact .day-body.weekend .we-content .off-sm .off-word{font-size:14px}
+    .poster.is-compact .note-slot{max-height:28px;margin-top:3px}
+    .poster.is-compact .clinic-closed{grid-template-rows:30px minmax(0,1fr);gap:2px}
+
+    .poster.is-compact-2 .cards{gap:var(--cards-gap)}
+    .poster.is-compact-2 .footer{margin-top:var(--poster-section-gap)}
+    .poster.is-compact-2 .doctor-main{padding:6px 8px 6px 4px}
+    .poster.is-compact-2 .doctor-info{gap:5px;margin-bottom:5px;padding-bottom:0}
+    .poster.is-compact-2 .doctor-name{font-size:18px;padding:7px 8px}
+    .poster.is-compact-2 .doctor-cred{padding:5px 8px 5px 10px;gap:3px}
+    .poster.is-compact-2 .doctor-cred li{font-size:12.5px;line-height:1.38}
+    .poster.is-compact-2 .doctor-cred li:first-child{font-size:13.5px}
+    .poster.is-compact-2 .day-head{height:28px;font-size:16px}
+    .poster.is-compact-2 .day{grid-template-rows:28px minmax(0,1fr)}
+    .poster.is-compact-2 .time{font-size:24px}
+    .poster.is-compact-2 .off-who{font-size:14px}
+    .poster.is-compact-2 .off-word{font-size:22px}
+    .poster.is-compact-2 .day-body.weekend{gap:6px;padding:3px 2px 4px}
+    .poster.is-compact-2 .day-body.weekend:has(> .we-solo){padding:6px 3px}
+    .poster.is-compact-2 .we-block.we-solo{padding:7px 3px 8px;gap:5px}
+    .poster.is-compact-2 .we-block.we-solo .we-tag{margin:0;min-height:18px;font-size:11px;padding:2px 8px 3px}
+    .poster.is-compact-2 .we-block.we-solo .time{font-size:16px}
+    .poster.is-compact-2 .we-block.we-solo .time-dash{font-size:11px}
+    .poster.is-compact-2 .we-block{padding:3px 2px}
+    .poster.is-compact-2 .we-tag{margin-bottom:4px;min-height:17px;font-size:10px;padding:2px 7px 3px}
+    .poster.is-compact-2 .day-body.weekend .we-content .slot-time{font-size:12px}
+    .poster.is-compact-2 .day-body.weekend .we-content .off-sm .off-who{font-size:10px}
+    .poster.is-compact-2 .day-body.weekend .we-content .off-sm .off-word{font-size:13px}
+    .poster.is-compact-2 .clinic-closed{grid-template-rows:28px minmax(0,1fr)}
+
+    .footer{
+      margin-top:var(--poster-section-gap);
+      width:100%;
+      max-width:100%;
+      box-sizing:border-box;
+      min-width:0;
+      padding:0 10px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      align-items:stretch;
+      border-radius:0;
+      background:none;border:0;box-shadow:none;
+      overflow:hidden;
+      position:relative;
+      z-index:6;
+      flex:0 0 auto;
+    }
+    .footer-row{
+      display:grid;
+      gap:10px;
+      width:100%;
+      min-width:0;
+    }
+    .footer-row-top{
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+    .footer-row-bottom{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      width:calc((100% - 20px) * 2 / 3 + 10px);
+      margin-inline:auto;
+    }
+    .footer-item{
+      min-width:0;
+      min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px;
+      padding:6px 10px;border:0;border-radius:999px;
+      font-size:12px;line-height:1.25;font-weight:700;
+      box-sizing:border-box;
+      overflow:hidden;
+      text-align:center;
+    }
+    .footer-item > span:last-child{
+      flex:0 1 auto;
+      min-width:0;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      text-align:center;
+    }
+    .footer-icon{
+      width:26px;height:26px;border-radius:50%;
+      background:var(--pink);
+      color:var(--surface);display:grid;place-items:center;flex:0 0 26px;
+    }
+    .footer-icon svg{width:13px;height:13px;stroke:currentColor}
+    .footer-icon .icon-facebook,.footer-icon .icon-tiktok{fill:currentColor;stroke:none}
+
+    .footer-wave{
+      position:absolute;
+      left:0;
+      bottom:0;
+      width:1080px;
+      height:165px;
+      z-index:2;
+      overflow:hidden;
+      pointer-events:none;
+    }
+    .footer-wave-image{
+      display:block;
+      width:100%;
+      height:100%;
+      object-fit:fill;
+      object-position:bottom center;
+      user-select:none;
+      -webkit-user-drag:none;
+    }
+
+    /* ===== Poster Ver 2 (Lịch làm việc) — scoped, không đụng bản Lịch khám ===== */
+    .poster.is-ver2{
+      --pink-2:#f16891;
+      --navy:#165099;
+      --v2-ink:#16161B;
+      --glass:rgba(255,255,255,.9);
+      --glass-card:rgba(255,255,255,.94);
+      --v2-cell-shadow:0 1px 1px rgba(0,0,0,.28);
+      padding:0;
+      display:block;
+      font-family:Montserrat,Arial,sans-serif;
+      color:var(--v2-ink);
+      background:var(--bg-5);
+      -webkit-font-smoothing:antialiased;
+    }
+    .poster.is-ver2.has-bg{background:var(--ink-strong)}
+    .poster.is-ver2.has-bg .v2-root::after{display:none}
+    .poster.is-ver2 .v2-root{
+      position:absolute;
+      inset:0;
+      overflow:hidden;
+      isolation:isolate;
+      z-index:1;
+    }
+    .poster.is-ver2 .v2-root::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      background:
+        linear-gradient(115deg,rgba(255,255,255,.18),transparent 35%),
+        radial-gradient(circle at 52% 2%,rgba(255,255,255,.54),transparent 24%);
+    }
+    .poster.is-ver2 .glass,
+    .poster.is-ver2 .specialty,
+    .poster.is-ver2 .table-panel{
+      backdrop-filter:none!important;
+      -webkit-backdrop-filter:none!important;
+    }
+    .poster.is-ver2 .brand-pill{
+      position:absolute;
+      left:-18px;
+      top:22px;
+      width:448px;
+      height:148px;
+      border-radius:0 74px 74px 0;
+      background:var(--glass);
+      border:1px solid var(--glass-border);
+      box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight);
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      padding:14px 26px 14px 36px;
+      z-index:5;
+    }
+    .poster.is-ver2 .logo{
+      width:96px;height:96px;object-fit:contain;flex:0 0 auto;
+    }
+    .poster.is-ver2 .logo-fallback{
+      width:96px;height:96px;border-radius:50%;
+      background:var(--pink);color:#fff;
+      display:none;align-items:center;justify-content:center;
+      font-size:28px;font-weight:800;
+    }
+    .poster.is-ver2 .brand-copy{
+      border-left:2px solid var(--pink);
+      margin-left:20px;padding-left:18px;
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:8px;
+    }
+    .poster.is-ver2 .brand-copy .small{
+      font-size:15px;
+      font-weight:700;
+      letter-spacing:.6px;
+      color:var(--v2-ink);
+      line-height:1;
+    }
+    .poster.is-ver2 .brand-copy .big{
+      display:flex;
+      flex-direction:column;
+      gap:3px;
+      color:var(--pink);
+      line-height:1.02;
+    }
+    .poster.is-ver2 .brand-copy .big span{
+      display:block;
+      color:var(--pink);
+      font-weight:800;
+      letter-spacing:-.4px;
+    }
+    .poster.is-ver2 .brand-copy .big .line-clinic{
+      font-size:21px;
+      white-space:nowrap;
+    }
+    .poster.is-ver2 .brand-copy .big .line-name{
+      font-size:30px;
+      white-space:nowrap;
+    }
+    .poster.is-ver2 .title-pill{
+      position:absolute;
+      left:432px;
+      top:128px;
+      width:500px;
+      height:88px;
+      border-radius:48px;
+      background:var(--glass);
+      border:1px solid var(--glass-border);
+      box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-highlight);
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:5;
+    }
+    .poster.is-ver2 .title-pill span{
+      color:var(--pink);
+      font-size:48px;
+      line-height:1;
+      font-weight:700;
+      letter-spacing:-1px;
+      -webkit-text-stroke:1.5px #16161B;
+      paint-order:stroke fill;
+      text-shadow:0 2px 0 rgba(255,255,255,.9);
+    }
+    /* Badge tuần: wrapper căn giữa dưới title — không dùng transform (html2canvas hay cắt lệch) */
+    .poster.is-ver2 .week-pill-wrap{
+      position:absolute;
+      left:432px;
+      top:200px;
+      width:500px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:6;
+      pointer-events:none;
+    }
+    .poster.is-ver2 .week-pill{
+      flex:0 0 auto;
+      width:auto;
+      min-width:0;
+      height:42px;
+      padding:0 26px;
+      border-radius:999px;
+      background:#ffd60a;
+      background-color:#ffd60a;
+      border:2px solid #111;
+      box-shadow:0 2px 0 rgba(0,0,0,.12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:visible;
+      box-sizing:border-box;
+    }
+    .poster.is-ver2 .week-pill span{
+      display:block;
+      color:#111;
+      font-family:Montserrat,Arial,sans-serif;
+      font-size:24px;
+      font-weight:800;
+      line-height:1;
+      letter-spacing:.02em;
+      white-space:nowrap;
+      -webkit-text-stroke:0;
+      text-shadow:none;
+    }
+    .poster.is-ver2.is-export .week-pill{
+      background:#ffd60a!important;
+      background-color:#ffd60a!important;
+      border:2px solid #111!important;
+      box-shadow:none!important;
+      filter:none!important;
+      transform:none!important;
+      overflow:visible!important;
+    }
+    .poster.is-ver2.is-export .week-pill span{
+      color:#111!important;
+      -webkit-text-stroke:0!important;
+      text-shadow:none!important;
+      transform:none!important;
+    }
+    .poster.is-ver2 .deco{
+      position:absolute;pointer-events:none;color:rgba(241,104,145,.42);z-index:1;
+    }
+    .poster.is-ver2 .deco.heart1{right:205px;top:46px;width:34px;height:34px;transform:rotate(-12deg)}
+    .poster.is-ver2 .deco.heart2{left:22px;top:198px;width:36px;height:36px}
+    .poster.is-ver2 .deco.spark1{right:125px;top:180px;width:15px;height:15px;color:rgba(255,255,255,.85)}
+    .poster.is-ver2 .doctor-list{
+      position:absolute;
+      top:262px;
+      left:0;
+      width:1080px;
+      bottom:124px;
+      z-index:4;
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+      overflow:hidden;
+    }
+    .poster.is-ver2 .doctor-block{
+      position:relative;
+      flex:1 1 0;
+      min-height:0;
+      height:auto;
+      margin-bottom:0;
+      overflow:hidden;
+    }
+    .poster.is-ver2 .avatar-area{
+      position:absolute;
+      left:36px;
+      bottom:14px;
+      width:170px;
+      height:252px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      overflow:visible;
+    }
+    .poster.is-ver2 .doctor-avatar{
+      display:block;
+      max-width:100%;
+      max-height:100%;
+      object-fit:contain;
+      object-position:bottom center;
+      filter:drop-shadow(0 3px 1px rgba(0,0,0,.08));
+    }
+    .poster.is-ver2 .doctor-1 .doctor-avatar{max-height:270px;transform:translateX(-2px)}
+    .poster.is-ver2 .doctor-2 .doctor-avatar{max-height:264px;max-width:100%;transform:translateX(6px)}
+    .poster.is-ver2 .doctor-3 .doctor-avatar{max-height:242px;transform:translateX(-2px)}
+    .poster.is-ver2 .avatar-fallback{
+      width:150px;height:190px;border-radius:50% 50% 42% 42%;
+      background:rgba(255,255,255,.7);
+      border:2px dashed rgba(241,104,145,.35);
+      color:var(--pink);
+      display:none;
+      align-items:center;justify-content:center;
+      text-align:center;font-weight:700;font-size:15px;padding:20px;
+    }
+    .poster.is-ver2 .doctor-content{
+      position:absolute;
+      left:220px;
+      right:24px;
+      top:0;
+      bottom:10px;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+      gap:10px;
+      padding:10px;
+      border-radius:16px;
+      background:#fff;
+    }
+    .poster.is-ver2 .doctor-meta{
+      display:grid;
+      grid-template-columns:minmax(0,52fr) minmax(0,48fr);
+      gap:14px;
+      height:90px;
+      flex:0 0 auto;
+    }
+    .poster.is-ver2 .doctor-name{
+      min-width:0;
+      margin:0;
+      background:var(--pink);
+      border:0;
+      border-radius:10px;
+      color:#fff;
+      padding:5px 16px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:flex-start;
+      font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;
+      font-size:34px;
+      /* Chừa khoảng cho dấu tiếng Việt trong vùng cắt của dòng tên khi xuất PNG. */
+      line-height:1.5;
+      font-weight:700;
+      letter-spacing:0;
+      text-shadow:none;
+      box-shadow:none;
+      white-space:nowrap;
+      overflow:hidden;
+      word-break:normal;
+      overflow-wrap:normal;
+    }
+    .poster.is-ver2 .doctor-name > span{
+      display:block;
+      min-width:0;
+      max-width:100%;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .poster.is-ver2 .doctor-name .doctor-title{
+      padding:1px 10px;
+      border-radius:999px;
+      background:#fff;
+      color:var(--pink);
+      font-size:14px;
+      letter-spacing:.03em;
+    }
+    .poster.is-ver2 .doctor-details{
+      min-width:0;
+      min-height:0;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:4px;
+      padding:1px 4px 1px 0;
+    }
+    .poster.is-ver2 .doctor-info{
+      display:block;
+      flex:0 1 auto;
+      margin:0;
+      font-family:Roboto,Arial,sans-serif;
+      font-size:16px;
+      line-height:1.25;
+      font-weight:400;
+      overflow:hidden;
+      overflow-wrap:break-word;
+    }
+    .poster.is-ver2 .doctor-info strong{
+      font-size:1.0625em;
+      font-weight:700;
+    }
+    .poster.is-ver2 .doctor-info .line{
+      display:block;
+      position:relative;
+      padding-left:12px;
+      margin-bottom:3px;
+    }
+    .poster.is-ver2 .doctor-info .line::before{
+      content:"";
+      position:absolute;
+      left:1px;
+      top:.5em;
+      width:4px;
+      height:4px;
+      border-radius:50%;
+      background:currentColor;
+    }
+    .poster.is-ver2 .doctor-info .line:last-child{margin-bottom:0}
+    .poster.is-ver2 .specialty{
+      flex:none;
+      padding:2px 8px;
+      border-radius:5px;
+      background:var(--pink-soft);
+      color:var(--pink-2);
+      font-size:12px;
+      line-height:1.4;
+      font-weight:700;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .poster.is-ver2 .table-panel{
+      flex:1 1 auto;
+      min-height:0;
+      display:flex;
+      flex-direction:column;
+    }
+    .poster.is-ver2 table.schedule{
+      display:table;
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      table-layout:fixed;
+      background:#fff;
+      border:3px solid var(--navy);
+      border-radius:10px;
+      overflow:hidden;
+      font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;
+      flex:1 1 auto;
+      min-height:0;
+      height:100%;
+      gap:0;
+      align-items:stretch;
+      grid-template-columns:none;
+    }
+    .poster.is-ver2 table.schedule tbody,
+    .poster.is-ver2 table.schedule tbody tr{height:100%}
+    .poster.is-ver2 .schedule th,
+    .poster.is-ver2 .schedule td{
+      text-align:center;
+      vertical-align:middle;
+      padding:0;
+    }
+    .poster.is-ver2 .schedule th{
+      height:53px;
+      background:var(--navy);
+      color:#fff;
+      font-size:24px;
+      font-style:italic;
+      font-weight:600;
+      border-right:2px solid #fff;
+      overflow:hidden;
+      letter-spacing:0;
+      line-height:1;
+    }
+    .poster.is-ver2 .schedule th:last-child{border-right:none}
+    .poster.is-ver2 .schedule th.weekend{
+      background:var(--navy);
+      color:#fff;
+      border:0;
+      border-right:2px solid #fff;
+      border-radius:0;
+    }
+    .poster.is-ver2 .schedule th.weekend:last-child{border-right:none}
+    .poster.is-ver2 .schedule th.weekend span{
+      display:inline-block;
+      background:#fff;
+      color:var(--pink);
+      border-radius:24px;
+      max-width:calc(100% - 8px);
+      padding:5px 9px 6px;
+      line-height:1;
+      min-width:0;
+      font-size:21px;
+      font-style:italic;
+      white-space:nowrap;
+      overflow:hidden;
+    }
+    .poster.is-ver2 .schedule td{
+      height:auto;
+      color:var(--pink-2);
+      border-right:2px solid var(--navy);
+      font-weight:700;
+      background:rgba(255,255,255,.97);
+      min-width:0;
+      overflow:hidden;
+    }
+    .poster.is-ver2 .schedule td:last-child{border-right:none}
+    .poster.is-ver2 .has-note .schedule th{height:42px;font-size:20px}
+    .poster.is-ver2 .time-big{
+      font-size:44px;
+      line-height:.84;
+      text-shadow:none;
+      -webkit-font-smoothing:auto;
+      width:100%;
+      max-width:100%;
+      padding:0 2px;
+      box-sizing:border-box;
+      overflow:hidden;
+      color:var(--pink-2);
+      font-weight:800;
+      letter-spacing:0;
+      -webkit-text-stroke:.25px var(--pink-2);
+    }
+    .poster.is-ver2 .time-big .dash{display:block;margin:1px 0;-webkit-text-stroke:0}
+    .poster.is-ver2 .closed{
+      width:100%;
+      max-width:100%;
+      padding:0 3px;
+      font-size:22px;
+      line-height:1.32;
+      text-transform:uppercase;
+      font-weight:800;
+      text-shadow:var(--v2-cell-shadow);
+      overflow:hidden;
+      color:var(--pink-2);
+    }
+    .poster.is-ver2 .closed.small{font-size:20px}
+    .poster.is-ver2 .closed.strong{font-size:23px}
+    .poster.is-ver2 .weekend-cell{
+      padding:6px 4px;
+      width:100%;
+      min-width:0;
+      overflow:hidden;
+    }
+    .poster.is-ver2 .shift{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:3px;
+    }
+    .poster.is-ver2 .shift + .shift{margin-top:4px}
+    .poster.is-ver2 .shift-label{
+      width:calc(100% - 4px);
+      min-width:0;
+      max-width:100%;
+      border-radius:20px;
+      background:var(--pink);
+      color:#fff;
+      padding:4px 5px 5px;
+      font-size:17px;
+      line-height:1;
+      font-style:italic;
+      font-weight:600;
+      overflow:hidden;
+      text-shadow:0 1px 1px rgba(0,0,0,.22);
+    }
+    .poster.is-ver2 .shift-time{
+      display:block;
+      width:100%;
+      max-width:100%;
+      padding:0 1px;
+      font-size:21px;
+      line-height:1;
+      color:var(--pink-2);
+      white-space:nowrap;
+      font-weight:800;
+      text-shadow:none;
+      -webkit-font-smoothing:auto;
+      letter-spacing:0;
+      overflow:hidden;
+      -webkit-text-stroke:.2px var(--pink-2);
+    }
+    .poster.is-ver2 .shift.is-hl .shift-time{
+      display:inline-block;
+      width:auto;
+      max-width:calc(100% - 2px);
+      margin:0 auto;
+      padding:4px 7px 5px;
+      border-radius:8px;
+      background:#ffd60a;
+      background-color:#ffd60a;
+      color:#111;
+      -webkit-text-stroke:0;
+      box-shadow:none;
+      filter:none;
+    }
+    .poster.is-ver2 .has-note .weekend-cell{padding-block:3px}
+    .poster.is-ver2 .has-note .shift-label{padding-block:2px 3px}
+    .poster.is-ver2 .has-note .shift.is-hl .shift-time{padding:1px 3px}
+    .poster.is-ver2 .time-big.is-hl{
+      margin:0 auto;
+      max-width:calc(100% - 4px);
+      padding:6px 3px 7px;
+      border-radius:10px;
+      background:#ffd60a;
+      background-color:#ffd60a;
+      color:#111;
+      -webkit-text-stroke:0;
+      box-shadow:none;
+      filter:none;
+    }
+    .poster.is-ver2 .time-big.is-hl .dash{
+      color:#111;
+      -webkit-text-stroke:0;
+    }
+    .poster.is-ver2.is-export .shift.is-hl .shift-time,
+    .poster.is-ver2.is-export .time-big.is-hl{
+      background:#ffd60a!important;
+      background-color:#ffd60a!important;
+      color:#111!important;
+      box-shadow:none!important;
+      filter:none!important;
+      -webkit-text-stroke:0!important;
+      text-shadow:none!important;
+    }
+    .hl-toggle{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-top:10px;
+      padding:10px 12px;
+      border:1px solid var(--line-ui-2);
+      border-radius:12px;
+      background:linear-gradient(180deg,#fffef5 0%,#fff8db 100%);
+    }
+    .hl-toggle span{
+      font-size:13px;
+      font-weight:700;
+      color:var(--ink-soft);
+      line-height:1.3;
+    }
+    .hl-toggle small{
+      display:block;
+      margin-top:2px;
+      font-size:11px;
+      font-weight:600;
+      color:var(--muted);
+    }
+    .hl-toggle button{
+      flex:0 0 auto;
+      border:1px solid #e6c200;
+      background:#fff;
+      color:#7a6200;
+      border-radius:999px;
+      min-height:36px;
+      padding:0 14px;
+      font:inherit;
+      font-size:13px;
+      font-weight:750;
+      cursor:pointer;
+    }
+    .hl-toggle button.is-on{
+      background:#ffd60a;
+      border-color:#e6c200;
+      color:#111;
+      box-shadow:0 1px 0 rgba(255,255,255,.55) inset;
+    }
+    .poster.is-ver2 .v2-holiday{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      width:100%;
+      height:100%;
+      padding:8px 12px;
+      box-sizing:border-box;
+    }
+    .poster.is-ver2 .v2-holiday strong{
+      display:block;
+      color:var(--pink);
+      font-size:32px;
+      font-weight:800;
+      line-height:1.12;
+      letter-spacing:-.02em;
+      text-shadow:var(--v2-cell-shadow);
+    }
+    .poster.is-ver2 .v2-holiday-resume{
+      display:inline-block;
+      padding:6px 14px;
+      border-radius:999px;
+      background:var(--pink);
+      color:#fff;
+      font-size:16px;
+      font-weight:800;
+      line-height:1.25;
+      text-shadow:0 1px 1px rgba(0,0,0,.22);
+    }
+    .poster.is-ver2 .v2-holiday.is-md strong{font-size:26px}
+    .poster.is-ver2 .v2-holiday.is-md .v2-holiday-resume{font-size:15px;padding:5px 12px}
+    .poster.is-ver2 .v2-holiday.is-sm strong{font-size:18px}
+    .poster.is-ver2 .v2-holiday.is-sm .v2-holiday-resume{font-size:12px;padding:4px 10px}
+    .poster.is-ver2 .schedule td.span-closed,
+    .poster.is-ver2 .schedule td.holiday-span{
+      background:#fffafb;
+    }
+    .poster.is-ver2 .schedule th.has-note-day{
+      background:var(--pink);
+      color:#fff;
+      font-weight:700;
+      text-shadow:none;
+      box-shadow:inset 0 -2px 0 rgba(17,17,17,.1);
+    }
+    .poster.is-ver2 .schedule th.has-note-day.weekend{
+      background:var(--pink);
+      color:#fff;
+    }
+    .poster.is-ver2 .schedule th.has-note-day.weekend span{
+      background:#fff;
+      color:var(--pink);
+      border:0;
+      box-shadow:0 1px 3px rgba(var(--pink-rgb),.22);
+      font-weight:700;
+    }
+    .poster.is-ver2.is-export .schedule th.has-note-day{
+      background:#f16891!important;
+      background-color:#f16891!important;
+      color:#fff!important;
+      box-shadow:none!important;
+    }
+    .poster.is-ver2.is-export .schedule th.has-note-day.weekend span{
+      background:#fff!important;
+      background-color:#fff!important;
+      color:#f16891!important;
+      border:0!important;
+      box-shadow:none!important;
+    }
+
+    /* Ghi chú nằm trong thẻ và cùng lề với bảng lịch. */
+    .poster.is-ver2:has(.doctor-block.has-note) .doctor-list{
+      gap:14px;
+      bottom:118px;
+    }
+    .poster.is-ver2 .doctor-content > .note-slot{
+      flex:0 0 auto;
+    }
+    .poster.is-ver2 .doctor-note{
+      display:grid;
+      grid-template-columns:auto minmax(0,1fr);
+      align-items:center;
+      column-gap:7px;
+      row-gap:0;
+      width:100%;
+      height:26px;
+      min-height:26px;
+      margin:0;
+      padding:0 8px 0 6px;
+      box-sizing:border-box;
+      background:#fffef2;
+      background-color:#fffef2;
+      border:1px solid #ffe566;
+      border-left:4px solid #ffd60a;
+      border-radius:6px;
+      color:#111;
+      overflow:hidden;
+      box-shadow:none;
+      filter:none;
+      backdrop-filter:none;
+      -webkit-backdrop-filter:none;
+      isolation:isolate;
+    }
+    .poster.is-ver2 .doctor-note-kicker{
+      grid-column:1;
+      justify-self:start;
+      align-self:center;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      height:17px;
+      min-height:17px;
+      padding:0 7px;
+      border-radius:999px;
+      background:#ffd60a;
+      background-color:#ffd60a;
+      color:#111;
+      font-family:"Be Vietnam Pro",system-ui,sans-serif;
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:.25px;
+      line-height:1;
+      white-space:nowrap;
+      box-shadow:none;
+      filter:none;
+    }
+    .poster.is-ver2 .doctor-note-text{
+      grid-column:2;
+      align-self:center;
+      margin:0;
+      padding:0;
+      min-width:0;
+      max-width:100%;
+      font-family:"Be Vietnam Pro",system-ui,sans-serif;
+      font-size:12.5px;
+      font-weight:800;
+      color:#111;
+      line-height:1.2;
+      letter-spacing:.01em;
+      text-align:left;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      word-break:normal;
+      overflow-wrap:normal;
+      display:block;
+      background:transparent;
+      box-shadow:none;
+      filter:none;
+      text-shadow:none;
+      -webkit-text-stroke:0;
+    }
+    .poster.is-ver2 .doctor-note-text strong{
+      color:#111;
+      font-weight:800;
+      margin-right:3px;
+    }
+    /* Export: màu đặc, không inset/blur — tránh sọc html2canvas */
+    .poster.is-ver2.is-export .doctor-content > .note-slot,
+    .poster.is-ver2.is-export .doctor-note,
+    .poster.is-ver2.is-export .doctor-note-kicker,
+    .poster.is-ver2.is-export .doctor-note-text{
+      filter:none!important;
+      backdrop-filter:none!important;
+      -webkit-backdrop-filter:none!important;
+      text-shadow:none!important;
+      -webkit-text-stroke:0!important;
+    }
+    .poster.is-ver2.is-export .doctor-note{
+      background:#fffef2!important;
+      background-color:#fffef2!important;
+      border:1px solid #ffe566!important;
+      border-left:4px solid #ffd60a!important;
+      border-radius:6px!important;
+      box-shadow:none!important;
+      opacity:1!important;
+    }
+    .poster.is-ver2.is-export .doctor-note-kicker{
+      background:#ffd60a!important;
+      background-color:#ffd60a!important;
+      color:#111!important;
+      box-shadow:none!important;
+      border:0!important;
+    }
+    .poster.is-ver2.is-export .doctor-note-text,
+    .poster.is-ver2.is-export .doctor-note-text strong{
+      color:#111!important;
+      background:transparent!important;
+    }
+    .poster.is-ver2 .contacts{
+      position:absolute;
+      left:36px;
+      right:36px;
+      bottom:28px;
+      z-index:6;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:12px;
+    }
+    .poster.is-ver2 .contacts-row{
+      display:flex;
+      justify-content:center;
+      flex-wrap:wrap;
+      gap:12px 14px;
+      width:100%;
+    }
+    .poster.is-ver2 .contact{
+      height:38px;
+      border:2px solid #fff;
+      border-radius:22px;
+      background:var(--pink);
+      color:#fff;
+      display:flex;
+      align-items:center;
+      gap:7px;
+      padding:0 14px 0 6px;
+      font-size:14px;
+      font-weight:700;
+      white-space:nowrap;
+      max-width:100%;
+      overflow:hidden;
+      box-shadow:0 8px 18px rgba(var(--pink-rgb),.28);
+    }
+    .poster.is-ver2 .contact i{
+      width:28px;height:28px;border-radius:50%;
+      background:#fff;
+      color:var(--pink);
+      display:flex;align-items:center;justify-content:center;
+      flex:0 0 28px;
+    }
+    .poster.is-ver2 .contact i svg{
+      width:14px;height:14px;
+      stroke:var(--pink);
+    }
+    .poster.is-ver2 .contact i .icon-facebook,
+    .poster.is-ver2 .contact i .icon-tiktok{
+      fill:var(--pink);stroke:none;
+    }
+    .poster.is-ver2.is-export{
+      isolation:auto;
+    }
+    .poster.is-ver2.is-export .v2-root{
+      isolation:auto;
+    }
+    .poster.is-ver2.is-export .doctor-avatar,
+    .poster.is-ver2.is-export .logo{
+      filter:none!important;
+    }
+    .poster.is-ver2.is-export .contact{
+      overflow:visible!important;
+      border:2px solid #fff!important;
+      box-shadow:0 8px 18px rgba(var(--pink-rgb),.28);
+    }
+    .poster.is-ver2.is-export.has-bg .poster-bg{
+      transform:none!important;
+      filter:none!important;
+    }
+    .poster.is-ver2.is-export.has-bg .poster-bg::after{display:none}
+    .poster.is-ver2.is-export.has-bg .glass{
+      background:#fff;
+      backdrop-filter:none!important;
+      -webkit-backdrop-filter:none!important;
+    }
+    .poster.is-ver2 .glass-frost{display:none!important}
+    .poster.is-ver2.is-export .title-pill span{
+      -webkit-text-stroke:0;
+      paint-order:normal;
+      color:var(--pink);
+      text-shadow:
+        -1px 0 #16161B, 1px 0 #16161B, 0 -1px #16161B, 0 1px #16161B,
+        -1px -1px #16161B, 1px -1px #16161B, -1px 1px #16161B, 1px 1px #16161B,
+        0 2px 0 rgba(255,255,255,.9);
+    }
+    .poster.is-ver2.is-ver2-compact .doctor-list{top:248px;bottom:118px;gap:16px}
+    .poster.is-ver2.is-ver2-compact .doctor-name{font-size:30px}
+    .poster.is-ver2.is-ver2-compact .doctor-meta{height:82px}
+    .poster.is-ver2.is-ver2-compact .schedule th{height:42px;font-size:20px}
+    .poster.is-ver2.is-ver2-compact .time-big{font-size:38px}
+    .poster.is-ver2.is-ver2-compact .closed{font-size:19px}
+    .poster.is-ver2.is-ver2-compact .closed.strong{font-size:21px}
+    .poster.is-ver2.is-ver2-compact .doctor-note{
+      height:24px;
+      min-height:24px;
+      padding:0 7px 0 5px;
+      column-gap:6px;
+      border-radius:5px;
+      border-left-width:3px;
+    }
+    .poster.is-ver2.is-ver2-compact .doctor-note-kicker{
+      height:15px;
+      min-height:15px;
+      padding:0 6px;
+      font-size:9px;
+    }
+    .poster.is-ver2.is-ver2-compact .doctor-note-text{
+      font-size:11.5px;
+      line-height:1.15;
+      white-space:nowrap;
+    }
+
+    @media print{
+      .chrome,.editor,.dock{display:none!important}
+      .preview-wrap{display:block!important;padding:0;background:var(--surface);overflow:visible}
+      .preview-scale{transform:none!important;width:100%}
+      .poster{width:100%;height:auto}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" data-view="edit">
+    <header class="chrome">
+      <h1><i data-lucide="calendar-days"></i> Lịch khám trong tuần</h1>
+      <div class="tabs">
+        <button class="tab is-on" type="button" data-view="edit"><i data-lucide="pencil"></i> Sửa</button>
+        <button class="tab" type="button" data-view="preview"><i data-lucide="image"></i> Xem poster</button>
+      </div>
+    </header>
+
+    <aside class="editor">
+      <div class="week-head">
+        <p class="week-kicker">Tuần khám</p>
+        <p class="week-range" id="weekPreview"></p>
+        <div class="row-2">
+          <div class="field"><label>Từ ngày</label><input type="date" id="fromDate"></div>
+          <div class="field"><label>Đến ngày</label><input type="date" id="toDate"></div>
+        </div>
+      </div>
+
+      <details class="box" id="pkClosedBox">
+        <summary><i data-lucide="building-2"></i><span class="sum-text">PK nghỉ thường</span></summary>
+        <div class="box-body">
+          <p class="section-label">Ngày phòng khám nghỉ (áp dụng cả 3 bác sĩ)</p>
+          <div class="hol-days" id="pkClosedDays">
+            <label><input type="checkbox" data-pk-day="0"> T2</label>
+            <label><input type="checkbox" data-pk-day="1"> T3</label>
+            <label><input type="checkbox" data-pk-day="2"> T4</label>
+            <label><input type="checkbox" data-pk-day="3"> T5</label>
+            <label><input type="checkbox" data-pk-day="4"> T6</label>
+            <label><input type="checkbox" data-pk-day="5"> T7</label>
+            <label><input type="checkbox" data-pk-day="6"> CN</label>
+          </div>
+          <p class="size-hint">Poster hiển thị «Phòng khám / Nghỉ» — không cần chỉnh từng bác sĩ.</p>
+        </div>
+      </details>
+
+      <details class="box" id="holidayBox">
+        <summary><i data-lucide="calendar-x"></i><span class="sum-text">Nghỉ lễ tuần này</span></summary>
+        <div class="box-body">
+          <p class="section-label">Ngày nghỉ lễ (gộp ô lớn nếu liên tiếp)</p>
+          <div class="hol-days" id="holDays">
+            <label><input type="checkbox" data-hol-day="0"> T2</label>
+            <label><input type="checkbox" data-hol-day="1"> T3</label>
+            <label><input type="checkbox" data-hol-day="2"> T4</label>
+            <label><input type="checkbox" data-hol-day="3"> T5</label>
+            <label><input type="checkbox" data-hol-day="4"> T6</label>
+            <label><input type="checkbox" data-hol-day="5"> T7</label>
+            <label><input type="checkbox" data-hol-day="6"> CN</label>
+          </div>
+          <div class="hol-extra" id="holExtra" hidden>
+            <div class="field"><label>Tiêu đề trên lịch</label><input id="holTitle" placeholder="NGHỈ LỄ 02/09 – 04/09"></div>
+            <div class="field"><label>Làm việc lại</label><input id="holResume" placeholder="Làm việc lại Thứ 7, 05/09"></div>
+          </div>
+        </div>
+      </details>
+
+      <p class="editor-label">Bác sĩ <span>· chạm ngày để sửa</span></p>
+      <div id="doctorsEditor"></div>
+
+      <details class="box rare-box" id="rareSettingsBox">
+        <summary><i data-lucide="settings-2"></i><span class="sum-text">Cài đặt ít dùng (admin)</span></summary>
+        <div class="box-body">
+          <details class="box">
+            <summary><i data-lucide="map-pin"></i><span class="sum-text">Địa chỉ / liên hệ</span></summary>
+            <div class="box-body">
+              <div class="field"><label>Địa chỉ</label><input id="address"></div>
+              <div class="field"><label>Điện thoại</label><input id="phone" inputmode="tel"></div>
+              <div class="field"><label>Facebook</label><input id="facebook"></div>
+              <div class="field"><label>TikTok</label><input id="tiktok"></div>
+              <div class="field"><label>Website</label><input id="website" inputmode="url"></div>
+            </div>
+          </details>
+
+          <details class="box">
+            <summary><i data-lucide="image"></i><span class="sum-text">Ảnh / logo / nền</span></summary>
+            <div class="box-body">
+              <p class="size-hint">Kích thước thiết kế: nền <b>3240×4050</b> (4:5). Logo <b>256×256</b>. Ảnh bác sĩ <b>504×1140</b>, PNG nền trong suốt. Shape đáy <b>1080×165</b> (xuất nét: 3240×495), PNG nền trong suốt.</p>
+              <div class="field">
+                <label>Logo — 256×256 px</label>
+                <input id="logo" placeholder="assets/logo.png hoặc link">
+                <button class="btn" type="button" id="logoPick" style="margin-top:8px;width:100%">Chọn logo từ máy</button>
+                <input type="file" id="logoFile" accept="image/*" hidden>
+              </div>
+              <div class="field">
+                <label>Background — 3240×4050 px</label>
+                <input id="background" placeholder="/assets/background.jpg hoặc link">
+                <button class="btn" type="button" id="bgPick" style="margin-top:8px;width:100%">Chọn background từ máy</button>
+                <input type="file" id="bgFile" accept="image/*" hidden>
+              </div>
+              <div class="field">
+                <label>Shape đáy — 1080×165 px</label>
+                <input id="bottomShape" placeholder="/assets/footer-wave.png">
+                <button class="btn" type="button" id="shapePick" style="margin-top:8px;width:100%">Chọn shape đáy từ máy</button>
+                <input type="file" id="shapeFile" accept="image/*" hidden>
+                <p class="size-hint">Cả hai giao diện dùng chung. Mặc định là shape PNG phòng khám; có thể dán link hoặc chọn file khác.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="box">
+            <summary><i data-lucide="database"></i><span class="sum-text">Sao lưu lịch</span></summary>
+            <div class="box-body">
+              <button class="btn btn-text" id="btnBackup" type="button"><i data-lucide="download"></i> Tải bản sao lưu</button>
+              <button class="btn btn-text" id="btnImport" type="button"><i data-lucide="upload"></i> Nhập bản sao lưu</button>
+              <input type="file" id="backupFile" accept=".json,application/json" hidden>
+            </div>
+          </details>
+          <button class="btn btn-text" id="btnReset" type="button"><i data-lucide="rotate-ccw"></i> Khôi phục dữ liệu mẫu</button>
+        </div>
+      </details>
+    </aside>
+
+    <main class="preview-wrap">
+      <div class="preview-frame">
+        <div class="preview-scale" id="previewScale">
+          <div class="poster" id="poster"></div>
+        </div>
+      </div>
+    </main>
+
+    <div class="dock">
+      <button class="btn btn-dark" id="btnExport" type="button"><i data-lucide="download"></i> Tải PNG</button>
+      <button class="btn" id="btnShare" type="button"><i data-lucide="share-2"></i> Chia sẻ</button>
+    </div>
+
+    <div class="day-sheet" id="daySheet" hidden>
+      <div class="day-sheet-backdrop" data-close-sheet></div>
+      <div class="day-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="daySheetTitle">
+        <div class="day-sheet-head">
+          <div>
+            <strong id="daySheetTitle">Sửa ngày</strong>
+            <span id="daySheetSub"></span>
+          </div>
+          <button class="day-sheet-close" type="button" data-close-sheet aria-label="Đóng">×</button>
+        </div>
+        <div id="daySheetBody"></div>
+        <button class="btn btn-dark day-sheet-done" type="button" data-close-sheet>Xong</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = "lich-kham-tuan-v4";
+const LEGACY_ASSET_URLS = new Map(Object.entries({
+  "https://sanphukhoamauhong.com/wp-content/uploads/2026/08/Mask-group-1-scaled.png": "/assets/footer-wave.png",
+  "https://sanphukhoamauhong.com/wp-content/uploads/2024/07/Logo-SPK-min.png": "/assets/logo.png",
+  "https://sanphukhoamauhong.com/wp-content/uploads/2026/08/6fce2e0877455a3ec6a929c6279a98cd.jpg": "/assets/background.jpg",
+  "https://sanphukhoamauhong.com/wp-content/uploads/2026/08/BS-Hung-chibi.png": "/assets/bs-hung.png",
+  "https://sanphukhoamauhong.com/wp-content/uploads/2026/08/BS-Hieu-chibi.png": "/assets/bs-hieu.png",
+  "https://sanphukhoamauhong.com/wp-content/uploads/2026/08/BS-Quyen-chibi.png": "/assets/bs-quyen.png"
+}));
+const POSTER_WIDTH = 1080;
+const POSTER_HEIGHT = 1350;
+const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const oneLine = (text) => String(text || "").replace(/\s+/g, " ").trim();
+const EXPORT_SCALE_DESKTOP = 3;
+const EXPORT_SCALE_MOBILE = 2;
+function getExportScale(){
+  const narrow = window.matchMedia("(max-width:959px)").matches;
+  const coarse = window.matchMedia("(pointer:coarse)").matches;
+  const lowMem = typeof navigator.deviceMemory === "number" && navigator.deviceMemory > 0 && navigator.deviceMemory <= 4;
+  if (narrow || coarse || lowMem) return EXPORT_SCALE_MOBILE;
+  return EXPORT_SCALE_DESKTOP;
+}
+const DEFAULT_BOTTOM_SHAPE = "/assets/footer-wave.png";
+const DAY_LABELS = ["Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7","Chủ Nhật"];
+const DAY_SHORT = ["T2","T3","T4","T5","T6","T7","CN"];
+
+const DEFAULT_DATA = {
+  fromDate: "2026-08-24",
+  toDate: "2026-08-30",
+  logo: "/assets/logo.png",
+  background: "/assets/background.jpg",
+  bottomShape: DEFAULT_BOTTOM_SHAPE,
+  address: "Số 68 Vạn Phúc, Hà Đông, Hà Nội",
+  phone: "0938.689.115",
+  facebook: "Sản Phụ Khoa Màu Hồng",
+  tiktok: "Sản Phụ Khoa Màu Hồng",
+  website: "sanphukhoamauhong.com",
+  posterStyle: "lam-viec",
+  clinicClosed: { days: [0] },
+  clinicHoliday: {
+    days: [],
+    title: "",
+    resume: ""
+  },
+  doctors: [
+    {
+      name: "BSCK II. NGUYỄN TRỌNG HÙNG",
+      photo: "/assets/bs-hung.png",
+      hospital: "Bệnh viện Phụ Sản Trung Ương",
+      education: "Tốt nghiệp: Bác sĩ chuyên khoa I,\nBác sĩ chuyên khoa II tại Đại học Y Hà Nội",
+      specialty: "",
+      note: "",
+      noteDay: null,
+      days: [
+        { type: "off", offKind: "clinic" },
+        { type: "range", from: "17:00", to: "20:00" },
+        { type: "range", from: "17:00", to: "20:00" },
+        { type: "range", from: "17:00", to: "20:00" },
+        { type: "range", from: "17:00", to: "20:00" },
+        { type: "weekend", morning: "08:00 – 11:00", afternoon: "16:00 – 19:00" },
+        { type: "weekend", morning: "08:00 – 11:00", afternoon: "16:00 – 19:00" }
+      ]
+    },
+    {
+      name: "BSNT. BSCK II. PHẠM TRÍ HIẾU",
+      photo: "/assets/bs-hieu.png",
+      hospital: "Bệnh viện Phụ Sản Trung Ương",
+      education: "Tốt nghiệp: Bác sĩ nội trú,\nBác sĩ chuyên khoa II tại Đại học Y Hà Nội",
+      specialty: "BÁC SĨ KHÁM PHỤ KHOA, SÀNG LỌC UNG THƯ.",
+      note: "",
+      noteDay: null,
+      days: [
+        { type: "off", offKind: "clinic" },
+        { type: "off", offKind: "doctor" },
+        { type: "range", from: "17:00", to: "20:00" },
+        { type: "off", offKind: "doctor" },
+        { type: "off", offKind: "doctor" },
+        { type: "off", offKind: "doctor" },
+        { type: "weekend", morning: "08:00 – 11:00", afternoon: "", afternoonOffKind: "doctor" }
+      ]
+    },
+    {
+      name: "BSCK I. CAO SĨ QUYỀN",
+      photo: "/assets/bs-quyen.png",
+      hospital: "Bệnh viện Đa Khoa Hà Đông",
+      education: "Tốt nghiệp: Bác sĩ chuyên khoa I đại học Y Hà Nội,\nđang tu nghiệp chuyên khoa II",
+      specialty: "",
+      note: "",
+      noteDay: null,
+      days: [
+        { type: "off", offKind: "clinic" },
+        { type: "range", from: "17:00", to: "20:00" },
+        { type: "range", from: "17:00", to: "20:00" },
+        { type: "range", from: "17:00", to: "20:00" },
+        { type: "range", from: "17:00", to: "20:00" },
+        { type: "weekend", morning: "", morningOffKind: "doctor", afternoon: "16:00 – 19:00" },
+        { type: "off", offKind: "doctor" }
+      ]
+    }
+  ]
+};
+
+let data = loadData();
+let posterTimer = 0;
+const openDocs = new Set();
+
+const ICON_FACEBOOK = `<svg class="icon-facebook" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M14 8h3V4.5h-3c-2.5 0-4.5 1.8-4.5 4.3V11H7v4h2.5v8h4v-8H16l.5-4h-3V9.2c0-.7.4-1.2 1.5-1.2z"/></svg>`;
+const ICON_TIKTOK = `<svg class="icon-tiktok" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M19.59 6.69A4.83 4.83 0 0 1 15.82 2h-3.45v13.67a2.89 2.89 0 1 1-2.88-2.89c.28 0 .54.04.79.1V9.38a6.34 6.34 0 1 0 5.54 6.29V8.77a8.16 8.16 0 0 0 4.77 1.52V6.85a4.84 4.84 0 0 1-1-.16z"/></svg>`;
+const ICON_PHONE = `<svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.52 2 2 0 0 1 3.6 1.36h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.64 16.92z"/></svg>`;
+const ICON_PIN = `<svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+const ICON_WEB = `<svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`;
+
+function refreshIcons(root = document){
+  if (!window.lucide?.createIcons) return;
+  lucide.createIcons({
+    root,
+    attrs: { "stroke-width": 2 }
+  });
+}
+
+function clone(obj){ return JSON.parse(JSON.stringify(obj)); }
+function normalizeDay(day){
+  if (!day || day.type === "off") {
+    return { type: "off", offKind: day?.offKind === "clinic" ? "clinic" : "doctor" };
+  }
+  if (day.type === "weekend") {
+    return {
+      type: "weekend",
+      morning: day.morning || "",
+      afternoon: day.afternoon || "",
+      morningOffKind: day.morningOffKind === "clinic" ? "clinic" : "doctor",
+      afternoonOffKind: day.afternoonOffKind === "clinic" ? "clinic" : "doctor",
+      morningHighlight: !!(day.morning && day.morningHighlight),
+      afternoonHighlight: !!(day.afternoon && day.afternoonHighlight)
+    };
+  }
+  return {
+    type: "range",
+    from: day.from || "17:00",
+    to: day.to || "20:00",
+    highlight: !!day.highlight
+  };
+}
+function normalizeNoteDay(value){
+  if (value === 0 || value === "0") return 0;
+  if (value === "" || value == null) return null;
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 0 && n <= 6 ? n : null;
+}
+function normalizeClinicClosed(raw){
+  const src = raw && typeof raw === "object" ? raw : {};
+  const days = (Array.isArray(src.days) ? src.days : [])
+    .map(Number)
+    .filter((n) => Number.isInteger(n) && n >= 0 && n <= 6);
+  return { days: [...new Set(days)].sort((a, b) => a - b) };
+}
+function inferClinicClosedFromDoctors(doctors){
+  if (!Array.isArray(doctors) || !doctors.length) return [];
+  const days = [];
+  for (let d = 0; d < 7; d++) {
+    if (doctors.every((doc) => {
+      const day = doc.days?.[d];
+      return day?.type === "off" && day?.offKind === "clinic";
+    })) days.push(d);
+  }
+  return days;
+}
+function normalizeHoliday(raw){
+  const src = raw && typeof raw === "object" ? raw : {};
+  const days = (Array.isArray(src.days) ? src.days : [])
+    .map(Number)
+    .filter((n) => Number.isInteger(n) && n >= 0 && n <= 6);
+  return {
+    days: [...new Set(days)].sort((a, b) => a - b),
+    title: src.title || "",
+    resume: src.resume || ""
+  };
+}
+function formatEducationLines(text){
+  let s = String(text || "").replace(/\r\n/g, "\n").replace(/^\n+|\n+$/g, "");
+  if (!s) return "";
+  if (!s.includes("\n")) {
+    s = s.replace(/,\s+(?=Bác sĩ|đang )/g, ",\n");
+  }
+  return s;
+}
+function infoMultiline(text){
+  return esc(formatEducationLines(text)).replace(/\n/g, "<br>");
+}
+function isDefaultSpecialty(text){
+  const t = oneLine(text);
+  return [
+    "Phụ trách: Siêu âm – Quản lý thai kỳ – Phụ khoa",
+    "Phụ trách: Ung thư – Phụ khoa",
+    "Phụ trách: Siêu âm thai"
+  ].includes(t);
+}
+function normalizeDoctor(doc){
+  return {
+    ...doc,
+    photo: LEGACY_ASSET_URLS.get(doc.photo) ?? doc.photo,
+    education: formatEducationLines(doc.education),
+    specialty: isDefaultSpecialty(doc.specialty) ? "" : (doc.specialty || ""),
+    note: doc.note || "",
+    noteDay: normalizeNoteDay(doc.noteDay),
+    days: (doc.days || []).map(normalizeDay)
+  };
+}
+function normalizePosterStyle(_value){
+  return "lam-viec";
+}
+function posterStyle(){
+  return "lam-viec";
+}
+function isVer2(){
+  return true;
+}
+function normalizeStoredData(parsed){
+  const merged = { ...clone(DEFAULT_DATA), ...parsed };
+  merged.posterStyle = "lam-viec";
+  merged.clinicHoliday = normalizeHoliday(parsed.clinicHoliday ?? DEFAULT_DATA.clinicHoliday);
+  if (parsed.clinicClosed != null) {
+    merged.clinicClosed = normalizeClinicClosed(parsed.clinicClosed);
+  } else {
+    const inferred = inferClinicClosedFromDoctors(merged.doctors);
+    merged.clinicClosed = normalizeClinicClosed({ days: inferred });
+  }
+  if (Array.isArray(merged.doctors)) {
+    merged.doctors = merged.doctors.slice(0, 3).map((doc, i) => {
+      const next = normalizeDoctor(doc);
+      // BS Hiếu: nếu chưa có phụ trách thì dùng mặc định mới
+      if (i === 1 && !oneLine(next.specialty)) {
+        next.specialty = DEFAULT_DATA.doctors[1].specialty;
+      }
+      return next;
+    });
+  }
+  ["address","phone","facebook","tiktok","website"].forEach((key) => {
+    merged[key] = oneLine(merged[key]);
+  });
+  ["logo","background","bottomShape"].forEach((key) => {
+    merged[key] = LEGACY_ASSET_URLS.get(merged[key]) ?? merged[key];
+  });
+  if (!oneLine(merged.bottomShape)) merged.bottomShape = DEFAULT_BOTTOM_SHAPE;
+  return merged;
+}
+function loadData(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? normalizeStoredData(JSON.parse(raw)) : clone(DEFAULT_DATA);
+  } catch {
+    return clone(DEFAULT_DATA);
+  }
+}
+function saveData(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+  catch (e) { console.warn("Không lưu được localStorage", e); }
+}
+
+function formatDate(iso){
+  if (!iso) return "";
+  const [y,m,d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+}
+function weekLabel(){
+  const a = data.fromDate, b = data.toDate;
+  if (!a || !b) return "Cập nhật trong tuần";
+  return `Cập nhật từ ${formatDate(a)} đến ${formatDate(b)}`;
+}
+function weekRangeText(){
+  const a = data.fromDate, b = data.toDate;
+  if (!a || !b) return "";
+  return `${formatDateShort(a)} - ${formatDateShort(b)}`;
+}
+function weekBadgeText(){
+  const a = data.fromDate, b = data.toDate;
+  if (!a || !b) return "";
+  return `${formatDateShort(a)} - ${formatDateShort(b)}`;
+}
+function holidayDays(){
+  return data.clinicHoliday?.days || [];
+}
+function pkClosedDays(){
+  return data.clinicClosed?.days || [];
+}
+function isHoliday(dayIndex){
+  return holidayDays().includes(dayIndex);
+}
+function isPkClosed(dayIndex){
+  return pkClosedDays().includes(dayIndex);
+}
+function isClinicShut(dayIndex){
+  return isHoliday(dayIndex) || isPkClosed(dayIndex);
+}
+function consecutiveSpan(start, hasDay){
+  if (!hasDay(start)) return 0;
+  let span = 1;
+  while (start + span < 7 && hasDay(start + span)) span++;
+  return span;
+}
+function holidaySpanAt(start){
+  const set = new Set(holidayDays());
+  return consecutiveSpan(start, (d) => set.has(d));
+}
+function pkClosedSpanAt(start){
+  const hol = new Set(holidayDays());
+  const pk = new Set(pkClosedDays());
+  return consecutiveSpan(start, (d) => pk.has(d) && !hol.has(d));
+}
+function dayHasNote(doc, dayIndex){
+  return normalizeNoteDay(doc.noteDay) === dayIndex && String(doc.note || "").trim().length > 0;
+}
+function addDaysIso(iso, days){
+  if (!iso) return "";
+  const dt = new Date(`${iso}T12:00:00`);
+  dt.setDate(dt.getDate() + days);
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, "0");
+  const d = String(dt.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+function formatDateShort(iso){
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}`;
+}
+function holidayRangeLabel(){
+  const days = holidayDays();
+  if (!days.length) return "";
+  const first = days[0];
+  const last = days[days.length - 1];
+  const consecutive = days.length === last - first + 1 && days.every((d, i) => d === first + i);
+  const dayText = consecutive
+    ? (first === last ? DAY_LABELS[first] : `${DAY_LABELS[first]} – ${DAY_LABELS[last]}`)
+    : days.map((d) => DAY_SHORT[d]).join(", ");
+  if (!data.fromDate) return dayText;
+  if (consecutive) {
+    const from = formatDateShort(addDaysIso(data.fromDate, first));
+    const to = formatDateShort(addDaysIso(data.fromDate, last));
+    return first === last ? `${dayText} · ${from}` : `${dayText} · ${from} – ${to}`;
+  }
+  return `${dayText} · ${days.map((d) => formatDateShort(addDaysIso(data.fromDate, d))).join(", ")}`;
+}
+function doctorShortName(name){
+  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  return (parts[parts.length - 1] || "BS").toUpperCase();
+}
+function holidayToneClass(span){
+  if (span <= 1) return " is-sm";
+  if (span === 2) return " is-md";
+  return "";
+}
+function clinicClosedHtml(start, span){
+  const last = start + span - 1;
+  const compact = span <= 1;
+  const dayText = compact
+    ? (start === last ? DAY_LABELS[start] : `${DAY_SHORT[start]} – ${DAY_SHORT[last]}`)
+    : (start === last ? DAY_LABELS[start] : `${DAY_LABELS[start]} – ${DAY_LABELS[last]}`);
+  const dateText = data.fromDate
+    ? (start === last
+      ? formatDateShort(addDaysIso(data.fromDate, start))
+      : `${formatDateShort(addDaysIso(data.fromDate, start))} – ${formatDateShort(addDaysIso(data.fromDate, last))}`)
+    : "";
+  const head = dateText ? `${dayText} · ${dateText}` : dayText;
+  const holiday = data.clinicHoliday || {};
+  const title = holiday.title || (compact ? "PK NGHỈ LỄ" : "PHÒNG KHÁM NGHỈ LỄ");
+  return `<div class="clinic-closed${holidayToneClass(span)}" style="grid-column:span ${span}">
+    <div class="clinic-days">${esc(head)}</div>
+    <div class="clinic-body">
+      <span class="clinic-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+      <div class="clinic-copy">
+        <strong>${esc(title)}</strong>
+        ${holiday.resume ? `<span class="clinic-resume">${esc(holiday.resume)}</span>` : ""}
+      </div>
+    </div>
+  </div>`;
+}
+function pkClosedMergedHtml(start, span){
+  const last = start + span - 1;
+  const compact = span <= 1;
+  const dayText = compact
+    ? (start === last ? DAY_LABELS[start] : `${DAY_SHORT[start]} – ${DAY_SHORT[last]}`)
+    : (start === last ? DAY_LABELS[start] : `${DAY_LABELS[start]} – ${DAY_LABELS[last]}`);
+  const dateText = data.fromDate
+    ? (start === last
+      ? formatDateShort(addDaysIso(data.fromDate, start))
+      : `${formatDateShort(addDaysIso(data.fromDate, start))} – ${formatDateShort(addDaysIso(data.fromDate, last))}`)
+    : "";
+  const head = dateText ? `${dayText} · ${dateText}` : dayText;
+  return `<div class="clinic-closed${holidayToneClass(span)}" style="grid-column:span ${span}">
+    <div class="clinic-days">${esc(head)}</div>
+    <div class="clinic-body">
+      <span class="clinic-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+      <div class="clinic-copy">
+        <strong>PHÒNG KHÁM NGHỈ</strong>
+      </div>
+    </div>
+  </div>`;
+}
+function doctorNoteHtml(doc){
+  const note = String(doc.note || "").trim();
+  if (!note) return "";
+  const day = normalizeNoteDay(doc.noteDay);
+  const body = day == null
+    ? esc(oneLine(note))
+    : `<strong>${esc(DAY_LABELS[day])}:</strong> ${esc(oneLine(note))}`;
+  return `<div class="note-slot"><div class="doctor-note"><span class="doctor-note-kicker">LƯU Ý</span><p class="doctor-note-text">${body}</p></div></div>`;
+}
+function scheduleHtml(doc){
+  const holiday = new Set(holidayDays());
+  const pkClosed = new Set(pkClosedDays());
+  let html = `<div class="table-shell"><div class="schedule">`;
+  let i = 0;
+  while (i < 7) {
+    if (holiday.has(i)) {
+      const span = holidaySpanAt(i);
+      html += clinicClosedHtml(i, span);
+      i += span;
+      continue;
+    }
+    if (pkClosed.has(i)) {
+      const span = pkClosedSpanAt(i);
+      if (span >= 2) {
+        html += pkClosedMergedHtml(i, span);
+        i += span;
+        continue;
+      }
+      const special = dayHasNote(doc, i);
+      html += `<div class="day${special ? " doctor-special" : ""}">
+        <div class="day-head">${DAY_LABELS[i]}${special ? ` <span class="doctor-badge">!</span>` : ""}</div>
+        <div class="day-body">${offHtml("clinic")}</div>
+      </div>`;
+      i++;
+      continue;
+    }
+    const special = dayHasNote(doc, i);
+    html += `<div class="day${special ? " doctor-special" : ""}">
+      <div class="day-head">${DAY_LABELS[i]}${special ? ` <span class="doctor-badge">!</span>` : ""}</div>
+      <div class="day-body${doc.days[i]?.type === "weekend" ? " weekend" : ""}">${dayBody(doc.days[i])}</div>
+    </div>`;
+    i++;
+  }
+  const note = doctorNoteHtml(doc);
+  html += `</div>${note || ""}</div>`;
+  return html.replace('<div class="table-shell">', `<div class="table-shell${note ? " has-note" : ""}">`);
+}
+function initials(name){
+  const parts = String(name).replace(/[^A-ZÀ-Ỹ\s.]/gi," ").trim().split(/\s+/);
+  return parts.slice(-2).map(w => w[0]).join("").toUpperCase().slice(0,2) || "BS";
+}
+function credHtml(text){
+  const lines = String(text || "").replace(/\r\n/g, "\n").replace(/^\n+|\n+$/g, "").split("\n");
+  if (!lines.length || (lines.length === 1 && !lines[0].trim())) return "";
+  return lines.map((line) => esc(line.replace(/[ \t]+/g, " ").trimEnd())).join("<br>");
+}
+function esc(text){
+  return String(text || "").replace(/[&<>"']/g, (c) => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+  }[c]));
+}
+function parseRange(str){
+  const m = String(str || "").match(/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/);
+  return m ? [m[1], m[2]] : ["", ""];
+}
+function joinRange(a,b){
+  if (!a && !b) return "";
+  return `${a} – ${b}`;
+}
+
+function offHtml(kind, small){
+  const clinic = kind === "clinic";
+  return `<span class="off${small ? " off-sm" : ""}"><span class="off-who">${clinic ? "Phòng khám" : "Bác sĩ"}</span><span class="off-word">Nghỉ</span></span>`;
+}
+
+function timeHtml(from, to, small){
+  const a = String(from || "").trim();
+  const b = String(to || "").trim();
+  if (a && b) {
+    return `<span class="time${small ? " time-sm" : ""}"><span class="time-h">${esc(a)}</span><span class="time-dash">–</span><span class="time-h">${esc(b)}</span></span>`;
+  }
+  return `<span class="time${small ? " time-sm" : ""}">${esc(a || b)}</span>`;
+}
+
+function slotTimeHtml(str){
+  const [from, to] = parseRange(str);
+  if (from && to) return `<span class="slot-time">${esc(from)}–${esc(to)}</span>`;
+  return `<span class="slot-time">${esc(str)}</span>`;
+}
+
+function dayBody(day){
+  if (!day || day.type === "off") return offHtml(day?.offKind);
+  if (day.type === "range") {
+    return timeHtml(day.from, day.to);
+  }
+  const shifts = [];
+  if (day.morning) shifts.push(["am", "Sáng", day.morning]);
+  if (day.afternoon) shifts.push(["pm", "Chiều", day.afternoon]);
+  if (!shifts.length) {
+    const clinic = day.morningOffKind === "clinic" || day.afternoonOffKind === "clinic";
+    return offHtml(clinic ? "clinic" : "doctor");
+  }
+  const solo = shifts.length === 1;
+  return shifts.map(([kind, label, range]) => {
+    const [from, to] = parseRange(range);
+    const inner = solo && from && to ? timeHtml(from, to) : slotTimeHtml(range);
+    return `<div class="we-block we-${kind}${solo ? " we-solo" : ""}"><span class="we-tag">${esc(label)}</span><div class="we-content">${inner}</div></div>`;
+  }).join("");
+}
+
+function scalePreview(){
+  const frame = document.querySelector(".preview-frame");
+  const scaleEl = document.getElementById("previewScale");
+  const poster = document.getElementById("poster");
+  if (!frame || !poster) return;
+  const w = frame.clientWidth;
+  const s = Math.min(1, w / POSTER_WIDTH);
+  scaleEl.style.transform = `scale(${s})`;
+  frame.style.height = `${POSTER_HEIGHT * s}px`;
+}
+
+function websiteLabel(value){
+  let s = oneLine(value).replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+  if (!s) return "";
+  if (!/^www\./i.test(s) && /^[\w.-]+\.[a-z]{2,}/i.test(s.split("/")[0])) s = "www." + s;
+  return s;
+}
+function specialtyHeadline(text){
+  return oneLine(text).replace(/^phụ trách:\s*/i, "").toUpperCase();
+}
+function ver2ClosedHtml(kind){
+  const clinic = kind === "clinic";
+  return `<div class="closed ${clinic ? "small" : "strong"}">${clinic ? "PHÒNG KHÁM" : "BÁC SĨ"}<br>NGHỈ</div>`;
+}
+function ver2HolidayHtml(start, span){
+  const holiday = data.clinicHoliday || {};
+  const compact = span <= 1;
+  const title = holiday.title || (compact ? "NGHỈ LỄ" : "PHÒNG KHÁM NGHỈ LỄ");
+  const resume = holiday.resume || "";
+  return `<div class="v2-holiday${holidayToneClass(span)}">
+    <strong>${esc(title)}</strong>
+    ${resume ? `<span class="v2-holiday-resume">${esc(resume)}</span>` : ""}
+  </div>`;
+}
+function ver2WeekendHtml(day){
+  const shifts = [];
+  if (day?.morning) shifts.push(["Sáng", String(day.morning).replace(/\s*[–-]\s*/g, " - "), !!day.morningHighlight]);
+  if (day?.afternoon) shifts.push(["Chiều", String(day.afternoon).replace(/\s*[–-]\s*/g, " - "), !!day.afternoonHighlight]);
+  if (!shifts.length) {
+    const clinic = day?.morningOffKind === "clinic" || day?.afternoonOffKind === "clinic";
+    return ver2ClosedHtml(clinic ? "clinic" : "doctor");
+  }
+  return `<div class="weekend-cell">${shifts.map(([label, time, hl]) => `
+    <div class="shift${hl ? " is-hl" : ""}">
+      <span class="shift-label">${esc(label)}</span>
+      <span class="shift-time">${esc(time)}</span>
+    </div>`).join("")}</div>`;
+}
+function ver2CellHtml(doc, dayIndex){
+  if (isHoliday(dayIndex)) return ver2HolidayHtml(dayIndex, 1);
+  if (isPkClosed(dayIndex)) return ver2ClosedHtml("clinic");
+  const day = doc.days?.[dayIndex];
+  if (!day || day.type === "off") return ver2ClosedHtml(day?.offKind === "clinic" ? "clinic" : "doctor");
+  if (day.type === "range") {
+    const from = String(day.from || "").trim();
+    const to = String(day.to || "").trim();
+    if (!from && !to) return ver2ClosedHtml("doctor");
+    return `<div class="time-big${day.highlight ? " is-hl" : ""}">${esc(from)}<span class="dash">-</span>${esc(to)}</div>`;
+  }
+  return ver2WeekendHtml(day);
+}
+function ver2ScheduleBody(doc){
+  let html = "";
+  let i = 0;
+  while (i < 7) {
+    const holSpan = holidaySpanAt(i);
+    if (holSpan) {
+      html += `<td class="holiday-span" colspan="${holSpan}">${ver2HolidayHtml(i, holSpan)}</td>`;
+      i += holSpan;
+      continue;
+    }
+    const pkSpan = pkClosedSpanAt(i);
+    if (pkSpan >= 2) {
+      html += `<td class="span-closed" colspan="${pkSpan}">${ver2ClosedHtml("clinic")}</td>`;
+      i += pkSpan;
+      continue;
+    }
+    html += `<td>${ver2CellHtml(doc, i)}</td>`;
+    i++;
+  }
+  return html;
+}
+function ver2ContactHtml(icon, text){
+  const t = oneLine(text);
+  if (!t) return "";
+  return `<div class="contact"><i>${icon}</i>${esc(t)}</div>`;
+}
+function ver2InfoHtml(doc){
+  const lines = [];
+  if (oneLine(doc.hospital)) lines.push(`<strong>${esc(oneLine(doc.hospital))}</strong>`);
+  if (formatEducationLines(doc.education)) lines.push(infoMultiline(doc.education));
+  if (!lines.length) return "";
+  return lines.map((line) => `<span class="line">${line}</span>`).join("");
+}
+const V2_HEART = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.1 21.35l-1.1-1.01C5.14 15.24 2 12.39 2 8.9 2 6.24 4.13 4.2 6.7 4.2c1.48 0 2.9.69 3.8 1.78.9-1.09 2.32-1.78 3.8-1.78 2.57 0 4.7 2.04 4.7 4.7 0 3.49-3.14 6.34-8.99 11.44l-1.1 1.01z"/></svg>`;
+const V2_STAR = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.47 6.64 7.1.27-5.58 4.32 1.9 6.84L12 16.9l-5.89 3.77 1.9-6.84L2.43 9.51l7.1-.27L12 2.6z"/></svg>`;
+
+function footerWaveHtml(){
+  const src = oneLine(data.bottomShape) || DEFAULT_BOTTOM_SHAPE;
+  return `<div class="footer-wave" aria-hidden="true"><img class="footer-wave-image" src="${esc(src)}" alt="" onerror="this.style.display='none'"></div>`;
+}
+function ver2DoctorNameHtml(value){
+  const name = oneLine(value);
+  const parts = name.match(/^((?:(?:Bác sĩ|BS\.?\s*CK\s*(?:II|I|[12])|BSNT|PGS|GS|ThS|TS|BS)(?:\.\s*|\s+))+)(.+)$/i);
+  const title = parts ? `<span class="doctor-title">${esc(parts[1].trimEnd())}</span> ` : "";
+  return `${title}<span class="doctor-full-name">${esc(parts?.[2] ?? name)}</span>`;
+}
+function getVer2PosterHtml(){
+  const doctorsHtml = data.doctors.map((doc, i) => {
+    const specialty = specialtyHeadline(doc.specialty);
+    const note = doctorNoteHtml(doc);
+    const cssClass = `doctor-${i + 1}${note ? " has-note" : ""}`;
+    const info = ver2InfoHtml(doc);
+    const head = DAY_LABELS.map((day, di) =>
+      `<th class="${di >= 5 ? "weekend" : ""}${dayHasNote(doc, di) ? " has-note-day" : ""}">${di >= 5 ? `<span>${day}</span>` : day}</th>`
+    ).join("");
+    return `
+      <article class="doctor-block ${cssClass}">
+        <div class="avatar-area">
+          <img class="doctor-avatar" src="${esc(doc.photo)}" alt=""
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="avatar-fallback">${esc(initials(doc.name))}</div>
+        </div>
+        <div class="doctor-content">
+          <div class="doctor-meta">
+            <div class="doctor-name">${ver2DoctorNameHtml(doc.name)}</div>
+            <div class="doctor-details">
+              ${info ? `<div class="doctor-info">${info}</div>` : ""}
+              ${specialty ? `<div class="specialty">${esc(specialty)}</div>` : ""}
+            </div>
+          </div>
+          <div class="table-panel">
+            <table class="schedule">
+              <thead><tr>${head}</tr></thead>
+              <tbody><tr>${ver2ScheduleBody(doc)}</tr></tbody>
+            </table>
+          </div>
+          ${note || ""}
+        </div>
+      </article>`;
+  }).join("");
+
+  const rowTop = [
+    ver2ContactHtml(ICON_PIN, data.address),
+    ver2ContactHtml(ICON_PHONE, data.phone),
+    ver2ContactHtml(ICON_FACEBOOK, data.facebook)
+  ].join("");
+  const rowBottom = [
+    ver2ContactHtml(ICON_TIKTOK, data.tiktok),
+    ver2ContactHtml(ICON_WEB, websiteLabel(data.website))
+  ].join("");
+
+  return `
+    <div class="poster-bg" aria-hidden="true"></div>
+    <div class="v2-root">
+      <div class="brand-pill glass">
+        <img class="logo" src="${esc(data.logo)}" alt=""
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="logo-fallback">MH</div>
+        <div class="brand-copy">
+          <div class="small">PHÒNG KHÁM</div>
+          <div class="big">
+            <span class="line-clinic">SẢN PHỤ KHOA</span>
+            <span class="line-name">MÀU HỒNG</span>
+          </div>
+        </div>
+      </div>
+      <div class="title-pill glass"><span>LỊCH LÀM VIỆC</span></div>
+      ${weekBadgeText() ? `<div class="week-pill-wrap"><div class="week-pill"><span>${esc(weekBadgeText())}</span></div></div>` : ""}
+      <span class="deco heart1">${V2_HEART}</span>
+      <span class="deco heart2">${V2_HEART}</span>
+      <span class="deco spark1">${V2_STAR}</span>
+      <section class="doctor-list">${doctorsHtml}</section>
+      ${footerWaveHtml()}
+      <footer class="contacts">
+        ${rowTop ? `<div class="contacts-row">${rowTop}</div>` : ""}
+        ${rowBottom ? `<div class="contacts-row">${rowBottom}</div>` : ""}
+      </footer>
+    </div>
+  `;
+}
+
+function getPosterHtml(){
+  const doctorsHtml = data.doctors.map((doc) => `
+    <article class="doctor-card">
+      <div class="doctor-visual">
+        <img class="doctor-photo" src="${esc(doc.photo)}" alt=""
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+        <div class="doctor-photo-fallback" style="display:none">${esc(initials(doc.name))}</div>
+      </div>
+      <div class="doctor-main glass">
+        <div class="doctor-info">
+          <h2 class="doctor-name">${esc(doc.name)}</h2>
+          <ul class="doctor-cred">
+            ${credHtml(doc.hospital) ? `<li>${credHtml(doc.hospital)}</li>` : ""}
+            ${credHtml(formatEducationLines(doc.education)) ? `<li>${credHtml(formatEducationLines(doc.education))}</li>` : ""}
+            ${credHtml(doc.specialty) ? `<li>${credHtml(doc.specialty)}</li>` : ""}
+          </ul>
+        </div>
+        ${scheduleHtml(doc)}
+      </div>
+    </article>
+  `).join("");
+
+  return `
+    <div class="poster-bg" aria-hidden="true"></div>
+    <section class="topbar">
+      <div class="brand glass">
+        <div class="brand-logo">
+          <img src="${esc(data.logo)}" alt=""
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+          <div class="brand-fallback" style="display:none;">MH</div>
+        </div>
+        <div class="brand-text">
+          <small>PHÒNG KHÁM</small>
+          <strong>SẢN PHỤ KHOA</strong>
+          <strong>MÀU HỒNG</strong>
+        </div>
+      </div>
+      <div class="title-wrap glass">
+        <h1 class="title">LỊCH KHÁM</h1>
+        <p class="date-line"><strong>${esc(weekRangeText())}</strong></p>
+      </div>
+    </section>
+    <section class="cards">${doctorsHtml}</section>
+    ${footerWaveHtml()}
+    <footer class="footer">
+      <div class="footer-row footer-row-top">
+        <div class="footer-item glass"><span class="footer-icon">${ICON_PIN}</span><span>${esc(oneLine(data.address))}</span></div>
+        <div class="footer-item glass"><span class="footer-icon">${ICON_PHONE}</span><span>${esc(oneLine(data.phone))}</span></div>
+        <div class="footer-item glass"><span class="footer-icon">${ICON_FACEBOOK}</span><span>${esc(oneLine(data.facebook))}</span></div>
+      </div>
+      <div class="footer-row footer-row-bottom">
+        <div class="footer-item glass"><span class="footer-icon">${ICON_TIKTOK}</span><span>${esc(oneLine(data.tiktok))}</span></div>
+        <div class="footer-item glass"><span class="footer-icon">${ICON_WEB}</span><span>${esc(oneLine(data.website))}</span></div>
+      </div>
+    </footer>
+  `;
+}
+
+function renderPosterInto(poster){
+  poster.style.setProperty("--poster-bg", `url("${data.background || ""}")`);
+  poster.classList.remove("has-bg", "is-compact", "is-compact-2", "is-ver2", "is-ver2-compact");
+  poster.classList.add("is-ver2");
+  if (data.background) {
+    if (String(data.background).startsWith("data:")) {
+      poster.classList.add("has-bg");
+    } else {
+      const probe = new Image();
+      probe.onload = () => {
+        poster.classList.add("has-bg");
+        afterPosterLayout(poster);
+      };
+      probe.src = data.background;
+    }
+  }
+  poster.innerHTML = getVer2PosterHtml();
+  refreshIcons(poster);
+  afterPosterLayout(poster);
+}
+
+function fitTextToBox(element, minSize, step = 0.5, widthTolerance = 1){
+  if (!element) return;
+  element.style.fontSize = "";
+  let size = parseFloat(getComputedStyle(element).fontSize);
+  let guard = 80;
+  while (
+    guard-- > 0 &&
+    (element.scrollWidth > element.clientWidth + widthTolerance || element.scrollHeight > element.clientHeight + 1) &&
+    size > minSize
+  ){
+    size = Math.max(minSize, size - step);
+    element.style.fontSize = `${size}px`;
+  }
+}
+function fitVer2Typography(poster){
+  const root = poster.querySelector(".v2-root") || poster;
+  root.querySelectorAll(".doctor-full-name").forEach((el) => fitTextToBox(el, 22, 0.5, 0));
+  root.querySelectorAll(".doctor-title").forEach((el) => fitTextToBox(el, 13, 0.5, 0));
+  root.querySelectorAll(".doctor-info").forEach((el) => fitTextToBox(el, 11.5, 0.25));
+  root.querySelectorAll(".specialty").forEach((el) => fitTextToBox(el, 11));
+  root.querySelectorAll(".schedule th").forEach((el) => fitTextToBox(el, 17));
+  root.querySelectorAll(".schedule th.weekend span").forEach((el) => fitTextToBox(el, 15));
+  root.querySelectorAll(".time-big").forEach((el) => fitTextToBox(el, 30));
+  root.querySelectorAll(".closed").forEach((el) => fitTextToBox(el, 16));
+  root.querySelectorAll(".shift-label").forEach((el) => fitTextToBox(el, 12));
+  root.querySelectorAll(".shift-time").forEach((el) => fitTextToBox(el, 16));
+  root.querySelectorAll(".v2-holiday strong").forEach((el) => {
+    const box = el.closest(".v2-holiday");
+    const min = box?.classList.contains("is-sm") ? 14 : (box?.classList.contains("is-md") ? 18 : 20);
+    fitTextToBox(el, min);
+  });
+  root.querySelectorAll(".v2-holiday-resume").forEach((el) => {
+    const box = el.closest(".v2-holiday");
+    const min = box?.classList.contains("is-sm") ? 10 : 12;
+    fitTextToBox(el, min);
+  });
+  root.querySelectorAll(".contact").forEach((el) => fitTextToBox(el, 11));
+}
+function fitVer2Layout(poster){
+  poster.classList.remove("is-ver2-compact");
+  const list = poster.querySelector(".doctor-list");
+  const contacts = poster.querySelector(".contacts");
+  if (!list || !contacts) return;
+  const overflow = list.getBoundingClientRect().bottom - contacts.getBoundingClientRect().top;
+  // Có dòng lưu ý chỉ thêm ~26px — không kích compact sớm kẻo bảng bị co
+  const hasNotes = !!poster.querySelector(".doctor-block.has-note");
+  const threshold = hasNotes ? 40 : 12;
+  if (overflow > threshold) {
+    poster.classList.add("is-ver2-compact");
+    fitVer2Typography(poster);
+  }
+}
+
+function afterPosterLayout(poster){
+  const run = () => {
+    if (poster.classList.contains("is-ver2")) {
+      fitVer2Typography(poster);
+      fitVer2Layout(poster);
+    } else {
+      fitDoctorPhotos(poster);
+      poster.querySelectorAll(".day-body.weekend .we-content .slot-time").forEach((el) => fitTextToBox(el, 11));
+      fitPosterLayout(poster);
+    }
+    if (poster.id === "poster") scalePreview();
+  };
+  requestAnimationFrame(() => requestAnimationFrame(run));
+  if (poster.classList.contains("is-ver2") && document.fonts?.ready) {
+    document.fonts.ready.then(run);
+  }
+  poster.querySelectorAll("img.doctor-photo, img.doctor-avatar, .brand-logo img, img.logo").forEach((img) => {
+    if (img.complete) return;
+    img.addEventListener("load", () => afterPosterLayout(poster), { once: true });
+  });
+}
+
+function renderPoster(){
+  renderPosterInto(document.getElementById("poster"));
+}
+
+function clinicHintText(){
+  const parts = [];
+  const pk = pkClosedDays();
+  if (pk.length) {
+    const label = pk.map((d) => DAY_SHORT[d]).join(", ");
+    parts.push(`PK nghỉ: ${label} — chỉnh ở mục «PK nghỉ thường».`);
+  }
+  const hol = holidayRangeLabel();
+  if (hol) parts.push(`Nghỉ lễ: ${hol}.`);
+  return parts.join(" ");
+}
+function suggestedHolidayCopy(){
+  const days = holidayDays();
+  if (!days.length) return { title: "", resume: "" };
+  const first = days[0];
+  const last = days[days.length - 1];
+  const consecutive = days.length === last - first + 1 && days.every((d, i) => d === first + i);
+  let title = "PHÒNG KHÁM NGHỈ LỄ";
+  if (data.fromDate) {
+    const from = formatDateShort(addDaysIso(data.fromDate, first));
+    const to = formatDateShort(addDaysIso(data.fromDate, last));
+    title = first === last ? `NGHỈ LỄ ${from}` : `NGHỈ LỄ ${from} – ${to}`;
+  }
+  let resume = "";
+  if (consecutive && last < 6) {
+    const next = last + 1;
+    const nextDate = data.fromDate ? `, ${formatDateShort(addDaysIso(data.fromDate, next))}` : "";
+    resume = `Làm việc lại ${DAY_LABELS[next]}${nextDate}`;
+  }
+  return { title, resume };
+}
+let lastAutoHoliday = { title: "", resume: "" };
+function fillHolidayCopy(){
+  data.clinicHoliday = data.clinicHoliday || { days: [], title: "", resume: "" };
+  const days = holidayDays();
+  const extra = document.getElementById("holExtra");
+  if (extra) extra.hidden = days.length === 0;
+  if (!days.length) return;
+  const suggested = suggestedHolidayCopy();
+  const title = String(data.clinicHoliday.title || "").trim();
+  const resume = String(data.clinicHoliday.resume || "").trim();
+  if (!title || title === lastAutoHoliday.title) data.clinicHoliday.title = suggested.title;
+  if (!resume || resume === lastAutoHoliday.resume) data.clinicHoliday.resume = suggested.resume;
+  lastAutoHoliday = { title: suggested.title, resume: suggested.resume };
+}
+function syncHolidayUi(opts = {}){
+  const holDays = holidayDays();
+  const pkDays = pkClosedDays();
+  const box = document.getElementById("holidayBox");
+  const pkBox = document.getElementById("pkClosedBox");
+  if (box && opts.openIfSet) box.open = holDays.length > 0;
+  if (pkBox && opts.openIfSet) pkBox.open = pkDays.length > 0;
+  document.querySelectorAll("[data-hol-day]").forEach((cb) => {
+    const on = holDays.includes(Number(cb.dataset.holDay));
+    cb.checked = on;
+    cb.closest("label")?.classList.toggle("is-on", on);
+  });
+  document.querySelectorAll("[data-pk-day]").forEach((cb) => {
+    const on = pkDays.includes(Number(cb.dataset.pkDay));
+    cb.checked = on;
+    cb.closest("label")?.classList.toggle("is-on", on);
+  });
+  const extra = document.getElementById("holExtra");
+  if (extra) extra.hidden = holDays.length === 0;
+  const title = document.getElementById("holTitle");
+  const resume = document.getElementById("holResume");
+  if (title && document.activeElement !== title) title.value = data.clinicHoliday?.title || "";
+  if (resume && document.activeElement !== resume) resume.value = data.clinicHoliday?.resume || "";
+  const hint = clinicHintText();
+  document.querySelectorAll(".holiday-hint").forEach((el) => {
+    el.hidden = !hint;
+    el.textContent = hint;
+  });
+  document.querySelectorAll("[data-day-row]").forEach((row) => {
+    const day = Number(String(row.dataset.dayRow || "").split("-")[1]);
+    row.classList.toggle("is-holiday", isClinicShut(day));
+  });
+}
+function syncChromeHeight(){
+  const chrome = document.querySelector(".chrome");
+  if (chrome) document.documentElement.style.setProperty("--chrome-h", `${chrome.offsetHeight}px`);
+}
+function chipMeta(doc, dayIndex){
+  if (isClinicShut(dayIndex)) return { cls: "is-pk", tip: "PK nghỉ", sub: "PK", disabled: true };
+  const day = doc.days?.[dayIndex] || { type: "off" };
+  if (day.type === "off") return { cls: "is-off", tip: "BS nghỉ", sub: "Nghỉ", disabled: false };
+  if (day.type === "weekend") {
+    const am = !!day.morning;
+    const pm = !!day.afternoon;
+    const hl = !!(day.morningHighlight || day.afternoonHighlight);
+    if (!am && !pm) return { cls: "is-off", tip: "BS nghỉ", sub: "Nghỉ", disabled: false };
+    if (am && pm) return { cls: `is-work${hl ? " is-hl" : ""}`, tip: hl ? "Sáng–chiều · có giờ nổi bật" : "Sáng–chiều", sub: hl ? "S–C★" : "S–C", disabled: false };
+    if (am) return { cls: `is-work${hl ? " is-hl" : ""}`, tip: hl ? "Chỉ sáng · nổi bật" : "Chỉ sáng", sub: hl ? "Sáng★" : "Sáng", disabled: false };
+    return { cls: `is-work${hl ? " is-hl" : ""}`, tip: hl ? "Chỉ chiều · nổi bật" : "Chỉ chiều", sub: hl ? "Chiều★" : "Chiều", disabled: false };
+  }
+  const from = day.from || "17:00";
+  const hl = !!day.highlight;
+  return { cls: `is-work${hl ? " is-hl" : ""}`, tip: hl ? `${from}–${day.to || "20:00"} · nổi bật` : `${from}–${day.to || "20:00"}`, sub: hl ? `${String(from).slice(0, 5)}★` : String(from).slice(0, 5), disabled: false };
+}
+function doctorWeekChipsHtml(doc, docIndex){
+  return DAY_SHORT.map((label, d) => {
+    const meta = chipMeta(doc, d);
+    const attrs = meta.disabled
+      ? `disabled aria-disabled="true"`
+      : `data-open-day="${docIndex}" data-day="${d}"`;
+    return `<button type="button" class="sum-chip ${meta.cls}" title="${esc(meta.tip)}" ${attrs}>${label}<small>${esc(meta.sub)}</small></button>`;
+  }).join("");
+}
+function updateEditorSummaries(){
+  const weekEl = document.getElementById("weekPreview");
+  if (weekEl) weekEl.textContent = weekRangeText() || weekLabel();
+  data.doctors.forEach((doc, i) => {
+    const box = document.querySelector(`[data-doc-card="${i}"]`);
+    if (!box) return;
+    const name = box.querySelector(".sum-name");
+    const kicker = box.querySelector(".sum-kicker");
+    const week = box.querySelector(".sum-week");
+    if (name) name.textContent = doc.name || "Bác sĩ mới";
+    if (kicker) kicker.textContent = `Bác sĩ ${i + 1} · ${doctorShortName(doc.name)}`;
+    if (week) week.innerHTML = doctorWeekChipsHtml(doc, i);
+  });
+}
+
+function syncPosterStyleUi(){
+  data.posterStyle = "lam-viec";
+}
+function persist(){
+  saveData();
+  updateEditorSummaries();
+  syncHolidayUi();
+  clearTimeout(posterTimer);
+  posterTimer = setTimeout(renderPoster, 160);
+}
+
+function setDayType(docIndex, dayIndex, type){
+  const doc = data.doctors[docIndex];
+  if (!doc || isClinicShut(dayIndex)) return;
+  const prev = doc.days[dayIndex] || { type: "off" };
+  if (type === "off-doctor") doc.days[dayIndex] = { type: "off", offKind: "doctor" };
+  if (type === "range") doc.days[dayIndex] = {
+    type: "range",
+    from: prev.from || "17:00",
+    to: prev.to || "20:00",
+    highlight: !!prev.highlight
+  };
+  if (type === "weekend") {
+    doc.days[dayIndex] = {
+      type: "weekend",
+      morning: prev.morning ?? "08:00 – 11:00",
+      afternoon: prev.afternoon ?? "16:00 – 19:00",
+      morningOffKind: prev.morningOffKind || "doctor",
+      afternoonOffKind: prev.afternoonOffKind || "doctor",
+      morningHighlight: !!prev.morningHighlight,
+      afternoonHighlight: !!prev.afternoonHighlight
+    };
+  }
+}
+function daySheetBodyHtml(docIndex, dayIndex){
+  const doc = data.doctors[docIndex];
+  const day = doc?.days?.[dayIndex] || { type: "off", offKind: "doctor" };
+  const type = day.type || "off";
+  const offKind = day.offKind === "clinic" ? "clinic" : "doctor";
+  const [mf, mt] = parseRange(day.morning);
+  const [af, at] = parseRange(day.afternoon);
+  return `
+    <div class="day-row" data-day-row="${docIndex}-${dayIndex}" data-type="${type}">
+      <div class="day-top">
+        <b>Trạng thái ngày</b>
+        <div class="seg">
+          <button type="button" data-sheet-type="off-doctor" class="${type==="off"&&offKind==="doctor"?"is-on":""}">BS nghỉ</button>
+          <button type="button" data-sheet-type="range" class="${type==="range"?"is-on":""}">1 khung giờ</button>
+          <button type="button" data-sheet-type="weekend" class="${type==="weekend"?"is-on":""}">Sáng – chiều</button>
+        </div>
+      </div>
+      <div class="extra extra-range">
+        <label>Từ<input type="time" data-sheet-k="from" value="${esc(day.from || "17:00")}"></label>
+        <label>Đến<input type="time" data-sheet-k="to" value="${esc(day.to || "20:00")}"></label>
+        <div class="hl-toggle">
+          <span>Nổi bật giờ<small>Tô vàng trên poster khi đổi khung</small></span>
+          <button type="button" data-sheet-hl="range" class="${day.highlight ? "is-on" : ""}">${day.highlight ? "Đang bật" : "Bật"}</button>
+        </div>
+      </div>
+      <div class="extra extra-weekend">
+        <div class="slot-card">
+          <div class="slot-head">
+            <b>Sáng</b>
+            <div class="mini-seg">
+              <button type="button" data-sheet-slot="morning" data-sheet-v="work" class="${day.morning ? "is-on" : ""}">Khám</button>
+              <button type="button" data-sheet-slot="morning" data-sheet-v="off" class="${day.morning ? "" : "is-on"}">Nghỉ</button>
+            </div>
+          </div>
+          <div class="slot-times" ${day.morning ? "" : "hidden"}>
+            <label>Từ<input type="time" data-sheet-k="mFrom" value="${esc(mf || "08:00")}"></label>
+            <label>Đến<input type="time" data-sheet-k="mTo" value="${esc(mt || "11:00")}"></label>
+            <div class="hl-toggle">
+              <span>Nổi bật giờ sáng<small>Làm rõ khi khung sáng khác thường</small></span>
+              <button type="button" data-sheet-hl="morning" class="${day.morningHighlight ? "is-on" : ""}">${day.morningHighlight ? "Đang bật" : "Bật"}</button>
+            </div>
+          </div>
+        </div>
+        <div class="slot-card">
+          <div class="slot-head">
+            <b>Chiều</b>
+            <div class="mini-seg">
+              <button type="button" data-sheet-slot="afternoon" data-sheet-v="work" class="${day.afternoon ? "is-on" : ""}">Khám</button>
+              <button type="button" data-sheet-slot="afternoon" data-sheet-v="off" class="${day.afternoon ? "" : "is-on"}">Nghỉ</button>
+            </div>
+          </div>
+          <div class="slot-times" ${day.afternoon ? "" : "hidden"}>
+            <label>Từ<input type="time" data-sheet-k="aFrom" value="${esc(af || "16:00")}"></label>
+            <label>Đến<input type="time" data-sheet-k="aTo" value="${esc(at || "19:00")}"></label>
+            <div class="hl-toggle">
+              <span>Nổi bật giờ chiều<small>Làm rõ khi khung chiều khác thường</small></span>
+              <button type="button" data-sheet-hl="afternoon" class="${day.afternoonHighlight ? "is-on" : ""}">${day.afternoonHighlight ? "Đang bật" : "Bật"}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+let sheetDoc = null;
+let sheetDay = null;
+function refreshDaySheetBody(){
+  const body = document.getElementById("daySheetBody");
+  if (!body || sheetDoc == null || sheetDay == null) return;
+  body.innerHTML = daySheetBodyHtml(sheetDoc, sheetDay);
+}
+function openDaySheet(docIndex, dayIndex){
+  if (isClinicShut(dayIndex)) return;
+  const doc = data.doctors[docIndex];
+  if (!doc) return;
+  sheetDoc = docIndex;
+  sheetDay = dayIndex;
+  const dateBit = data.fromDate ? formatDateShort(addDaysIso(data.fromDate, dayIndex)) : "";
+  document.getElementById("daySheetTitle").textContent = DAY_LABELS[dayIndex] + (dateBit ? ` · ${dateBit}` : "");
+  document.getElementById("daySheetSub").textContent = doc.name || `Bác sĩ ${docIndex + 1}`;
+  refreshDaySheetBody();
+  const sheet = document.getElementById("daySheet");
+  sheet.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function closeDaySheet(){
+  const sheet = document.getElementById("daySheet");
+  if (!sheet || sheet.hidden) return;
+  sheet.hidden = true;
+  document.body.style.overflow = "";
+  sheetDoc = null;
+  sheetDay = null;
+  document.getElementById("daySheetBody").innerHTML = "";
+}
+
+function renderEditor(){
+  document.getElementById("fromDate").value = data.fromDate || "";
+  document.getElementById("toDate").value = data.toDate || "";
+  document.getElementById("logo").value = (data.logo || "").startsWith("data:") ? "" : (data.logo || "");
+  document.getElementById("background").value = (data.background || "").startsWith("data:") ? "" : (data.background || "");
+  document.getElementById("bottomShape").value = (data.bottomShape || "").startsWith("data:") ? "" : (data.bottomShape || "");
+  document.getElementById("address").value = data.address || "";
+  document.getElementById("phone").value = data.phone || "";
+  document.getElementById("facebook").value = data.facebook || "";
+  document.getElementById("tiktok").value = data.tiktok || "";
+  document.getElementById("website").value = data.website || "";
+
+  document.getElementById("doctorsEditor").innerHTML = data.doctors.map((doc, i) => `
+    <section class="doc-card doc-tone-${i}" data-doc-card="${i}">
+      <div class="doc-card-head">
+        <span class="sum-num">${i + 1}</span>
+        <div class="sum-main">
+          <span class="sum-kicker">Bác sĩ ${i + 1} · ${esc(doctorShortName(doc.name))}</span>
+          <span class="sum-name">${esc(doc.name || "Bác sĩ mới")}</span>
+        </div>
+      </div>
+      <div class="sum-week">${doctorWeekChipsHtml(doc, i)}</div>
+      <details class="doc-more" ${openDocs.has(i) ? "open" : ""} data-doc-more="${i}">
+        <summary>Ghi chú &amp; thông tin bác sĩ</summary>
+        <div class="box-body">
+          <p class="holiday-hint" hidden></p>
+          <div class="field">
+            <label>Ghi chú phát sinh</label>
+            <textarea data-doc="${i}" data-k="note" rows="2" placeholder="Ví dụ: Bác sĩ có lịch mổ nên bắt đầu khám sớm hơn 1 giờ.">${esc(doc.note || "")}</textarea>
+          </div>
+          <div class="field note-mark-field">
+            <label>Gắn ngày trên poster</label>
+            <p class="size-hint">Ngày được chọn sẽ tô vàng trên lịch (cột thứ).</p>
+            <div class="note-mark">
+              <button type="button" class="note-mark-none ${doc.noteDay == null ? "is-on" : ""}" data-doc="${i}" data-k="noteDay" data-v="">Không gắn ngày</button>
+              <div class="note-mark-days">
+                ${DAY_SHORT.map((label, d) => `
+                  <button type="button" data-doc="${i}" data-k="noteDay" data-v="${d}" class="${doc.noteDay === d ? "is-on" : ""}" aria-pressed="${doc.noteDay === d ? "true" : "false"}" title="${DAY_LABELS[d]}">${label}</button>`).join("")}
+              </div>
+            </div>
+          </div>
+          <details class="inner">
+            <summary>Họ tên / ảnh / học vấn</summary>
+            <div class="field"><label>Họ tên</label><input data-doc="${i}" data-k="name" value="${esc(doc.name)}"></div>
+            <div class="field">
+              <label>Ảnh — thiết kế 504×1140 px, PNG nền trong suốt</label>
+              <input data-doc="${i}" data-k="photo" value="${esc((doc.photo || "").startsWith("data:") ? "" : (doc.photo || ""))}" placeholder="Dán link ảnh">
+              <p class="size-hint">Người đứng giữa, không kéo méo. Xuất PNG nét: 504×1140 (gấp 3 lần chỗ hiện 168×380).</p>
+              ${(doc.photo || "").startsWith("data:") ? `<div class="file-ok">Đã có ảnh từ máy — tải PNG sẽ giữ được hình</div>` : ""}
+              <button class="btn" type="button" data-pick-photo="${i}" style="margin-top:8px;width:100%">Chọn ảnh từ máy</button>
+              <input type="file" accept="image/*" data-photo-file="${i}" hidden>
+            </div>
+            <div class="field"><label>Bệnh viện</label><textarea data-doc="${i}" data-k="hospital" rows="2">${esc(doc.hospital)}</textarea></div>
+            <div class="field"><label>Tốt nghiệp</label><textarea data-doc="${i}" data-k="education" rows="3">${esc(doc.education)}</textarea></div>
+            <div class="field"><label>Phụ trách</label><textarea data-doc="${i}" data-k="specialty" rows="2">${esc(doc.specialty)}</textarea></div>
+          </details>
+        </div>
+      </details>
+    </section>
+  `).join("");
+  updateEditorSummaries();
+  syncHolidayUi({ openIfSet: true });
+  syncPosterStyleUi();
+  syncChromeHeight();
+  refreshIcons(document.getElementById("doctorsEditor"));
+}
+
+function setView(name){
+  document.querySelector(".app").dataset.view = name;
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-on", t.dataset.view === name));
+  if (name === "preview") {
+    renderPoster();
+    requestAnimationFrame(scalePreview);
+  }
+}
+
+function onEditorClick(e){
+  const pick = e.target.closest("[data-pick-photo]");
+  if (pick) {
+    const i = pick.getAttribute("data-pick-photo");
+    pick.parentElement.querySelector(`[data-photo-file="${i}"]`)?.click();
+    return;
+  }
+  const noteDayBtn = e.target.closest("[data-k='noteDay']");
+  if (noteDayBtn?.dataset.doc != null) {
+    const doc = data.doctors[Number(noteDayBtn.dataset.doc)];
+    doc.noteDay = normalizeNoteDay(noteDayBtn.dataset.v);
+    const root = noteDayBtn.closest(".note-mark") || noteDayBtn.parentElement;
+    root.querySelectorAll("[data-k='noteDay']").forEach((b) => {
+      const on = b.dataset.v === noteDayBtn.dataset.v;
+      b.classList.toggle("is-on", on);
+      if (b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    persist();
+    return;
+  }
+  const slotOff = e.target.closest("[data-k='slotOff']");
+  if (slotOff) {
+    const dayIndex = Number(slotOff.dataset.day);
+    if (isClinicShut(dayIndex)) return;
+    const doc = data.doctors[Number(slotOff.dataset.doc)];
+    const day = doc.days[dayIndex] || { type: "weekend" };
+    const off = slotOff.dataset.v === "off";
+    const card = slotOff.closest(".slot-card");
+    if (slotOff.dataset.slot === "morning") {
+      day.morning = off ? "" : "08:00 – 11:00";
+      if (off) day.morningOffKind = "doctor";
+    } else {
+      day.afternoon = off ? "" : "16:00 – 19:00";
+      if (off) day.afternoonOffKind = "doctor";
+    }
+    doc.days[dayIndex] = day;
+    slotOff.closest(".mini-seg").querySelectorAll("[data-k='slotOff']").forEach((b) => {
+      b.classList.toggle("is-on", b.dataset.v === slotOff.dataset.v);
+    });
+    const times = card.querySelector(".slot-times");
+    const kind = card.querySelector(".slot-offkind");
+    if (times) times.hidden = off;
+    if (kind) kind.hidden = !off;
+    persist();
+    return;
+  }
+  const kindBtn = e.target.closest("[data-k='morningOffKind'], [data-k='afternoonOffKind']");
+  if (kindBtn) return;
+  const typeBtn = e.target.closest("[data-k='type']");
+  if (!typeBtn) return;
+  const dayIndex = Number(typeBtn.dataset.day);
+  if (isClinicShut(dayIndex)) return;
+  const doc = data.doctors[Number(typeBtn.dataset.doc)];
+  const type = typeBtn.dataset.v;
+  if (type === "off-doctor") doc.days[dayIndex] = { type: "off", offKind: "doctor" };
+  if (type === "range") doc.days[dayIndex] = { type: "range", from: doc.days[dayIndex].from || "17:00", to: doc.days[dayIndex].to || "20:00" };
+  if (type === "weekend") {
+    doc.days[dayIndex] = {
+      type: "weekend",
+      morning: doc.days[dayIndex].morning ?? "08:00 – 11:00",
+      afternoon: doc.days[dayIndex].afternoon ?? "16:00 – 19:00",
+      morningOffKind: doc.days[dayIndex].morningOffKind || "doctor",
+      afternoonOffKind: doc.days[dayIndex].afternoonOffKind || "doctor"
+    };
+  }
+  const row = typeBtn.closest(".day-row");
+  row.dataset.type = type.startsWith("off") ? "off" : type;
+  row.querySelectorAll("[data-k='type']").forEach((b) => b.classList.toggle("is-on", b.dataset.v === type));
+  persist();
+}
+
+function onEditorInput(e){
+  const el = e.target;
+  if (el.type === "file") return;
+  const docIndex = el.dataset.doc;
+  if (docIndex == null) return;
+  const doc = data.doctors[Number(docIndex)];
+  const key = el.dataset.k;
+  const dayIndex = el.dataset.day;
+
+  if (dayIndex != null && isClinicShut(Number(dayIndex))) return;
+
+  if (dayIndex == null) {
+    if (key === "photo" && !el.value && String(doc.photo || "").startsWith("data:")) return;
+    if (key === "noteDay") {
+      doc.noteDay = normalizeNoteDay(el.value);
+    } else {
+      doc[key] = el.value;
+    }
+    if (key === "name") {
+      const sum = el.closest("[data-doc-card]")?.querySelector(".sum-name");
+      if (sum) sum.textContent = el.value || "Bác sĩ mới";
+    }
+    persist();
+    return;
+  }
+
+  const day = doc.days[Number(dayIndex)] || { type: "off" };
+  if (key === "from" || key === "to") {
+    day[key] = el.value;
+    doc.days[dayIndex] = day;
+    persist();
+    return;
+  }
+  if (key === "mFrom" || key === "mTo") {
+    const line = el.closest(".slot-times");
+    const times = line.querySelectorAll("input[type=time]");
+    day.morning = joinRange(times[0].value, times[1].value);
+    doc.days[dayIndex] = day;
+    persist();
+    return;
+  }
+  if (key === "aFrom" || key === "aTo") {
+    const line = el.closest(".slot-times");
+    const times = line.querySelectorAll("input[type=time]");
+    day.afternoon = joinRange(times[0].value, times[1].value);
+    doc.days[dayIndex] = day;
+    persist();
+    return;
+  }
+}
+
+function blobToDataURL(blob){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+function compressDataURL(dataUrl, max = 3240, type = "image/jpeg"){
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      if (type !== "image/png") {
+        ctx.fillStyle = cssVar("--surface") || "#fff";
+        ctx.fillRect(0, 0, c.width, c.height);
+      }
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      resolve(type === "image/png" ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.93));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+async function fileToStoredImage(file, max = 3240){
+  const raw = await blobToDataURL(file);
+  const png = file.type === "image/png" || String(raw).startsWith("data:image/png");
+  return compressDataURL(raw, max, png ? "image/png" : "image/jpeg");
+}
+async function urlToDataURL(url){
+  if (!url) throw new Error("empty");
+  if (url.startsWith("data:")) return url;
+  const abs = new URL(url, location.href).href;
+  const res = await fetch(abs);
+  if (!res.ok) throw new Error("fetch");
+  const blob = await res.blob();
+  return blobToDataURL(blob);
+}
+async function inlinePosterBackground(poster){
+  if (!data.background) {
+    poster.classList.remove("has-bg");
+    return;
+  }
+  try {
+    const bg = data.background.startsWith("data:") ? data.background : await urlToDataURL(data.background);
+    poster.style.setProperty("--poster-bg", `url("${bg}")`);
+    const bgEl = poster.querySelector(".poster-bg");
+    if (bgEl) {
+      bgEl.style.backgroundImage = `url("${bg}")`;
+      bgEl.style.backgroundSize = "cover";
+      bgEl.style.backgroundPosition = "center";
+    }
+    poster.classList.add("has-bg");
+  } catch {
+    poster.classList.remove("has-bg");
+  }
+}
+async function inlinePosterImages(poster){
+  const imgs = [...poster.querySelectorAll("img")];
+  for (const img of imgs) {
+    if (img.style.display === "none") continue;
+    const src = img.getAttribute("src") || "";
+    if (!src) {
+      img.style.display = "none";
+      continue;
+    }
+    try {
+      if (!src.startsWith("data:")) {
+        img.src = await urlToDataURL(src);
+      }
+      if (img.decode) await img.decode();
+    } catch {
+      // Giữ ảnh gốc (img src) để preview không mất hình khi máy chủ không cho CORS.
+    }
+  }
+  await inlinePosterBackground(poster);
+}
+
+function pngFileName(){
+  return `lich-kham-${data.fromDate || "tuan"}.png`;
+}
+function downloadCanvas(canvas){
+  return canvasToBlob(canvas).then((blob) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.download = pngFileName();
+    a.href = url;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2500);
+  });
+}
+function canvasToBlob(canvas){
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("toBlob"));
+    }, "image/png");
+  });
+}
+function prepareGlassFrost(poster){
+  if (poster.classList.contains("is-ver2")) return;
+  if (!poster.classList.contains("has-bg")) return;
+  const bg = getComputedStyle(poster).getPropertyValue("--poster-bg").trim();
+  if (!bg || bg === "none") return;
+  const pW = poster.offsetWidth;
+  const pH = poster.offsetHeight;
+  const pRect = poster.getBoundingClientRect();
+  poster.querySelectorAll(".glass").forEach((el) => {
+    let frost = el.querySelector(":scope > .glass-frost");
+    if (!frost) {
+      frost = document.createElement("div");
+      frost.className = "glass-frost";
+      frost.setAttribute("aria-hidden", "true");
+      el.insertBefore(frost, el.firstChild);
+    }
+    let inner = frost.querySelector(".glass-frost-inner");
+    if (!inner) {
+      inner = document.createElement("div");
+      inner.className = "glass-frost-inner";
+      frost.appendChild(inner);
+    }
+    const r = el.getBoundingClientRect();
+    inner.style.width = `${pW}px`;
+    inner.style.height = `${pH}px`;
+    inner.style.left = `${pRect.left - r.left}px`;
+    inner.style.top = `${pRect.top - r.top}px`;
+    inner.style.backgroundImage = bg;
+  });
+}
+function fitDoctorPhotos(poster, { forExport = false } = {}){
+  if (poster.classList.contains("is-ver2")) return;
+  poster.querySelectorAll("img.doctor-photo").forEach((img) => {
+    if (img.style.display === "none") return;
+    const nw = img.naturalWidth;
+    const nh = img.naturalHeight;
+    if (!nw || !nh) return;
+    const visual = img.closest(".doctor-visual");
+    const colW = visual?.clientWidth || 128;
+    const colH = visual?.clientHeight || 200;
+    const maxW = Math.round(colW * (forExport ? 1.02 : 0.98));
+    const maxH = Math.round(colH * (forExport ? 0.96 : 0.92));
+    let w = maxW;
+    let h = Math.round(w * nh / nw);
+    if (h > maxH) {
+      h = maxH;
+      w = Math.round(h * nw / nh);
+    }
+    img.style.position = "absolute";
+    img.style.width = `${w}px`;
+    img.style.height = `${h}px`;
+    img.style.maxWidth = "none";
+    img.style.maxHeight = "none";
+    img.style.objectFit = forExport ? "fill" : "contain";
+    img.style.transform = "none";
+    img.style.left = "50%";
+    img.style.top = "50%";
+    img.style.right = "auto";
+    img.style.bottom = "auto";
+    img.style.marginLeft = `${-Math.round(w / 2)}px`;
+    img.style.marginTop = `${-Math.round(h / 2)}px`;
+    if (forExport) img.style.filter = "none";
+  });
+}
+function fitPosterLayout(poster){
+  if (poster.classList.contains("is-ver2")) {
+    fitVer2Typography(poster);
+    fitVer2Layout(poster);
+    return;
+  }
+  poster.classList.remove("is-compact", "is-compact-2");
+  for (let pass = 0; pass < 3; pass++) {
+    void poster.offsetHeight;
+    const pr = poster.getBoundingClientRect();
+    const footer = poster.querySelector(".footer");
+    if (!footer) return;
+    const overflow = footer.getBoundingClientRect().bottom - pr.bottom;
+    if (overflow <= 1.5) return;
+    if (pass === 0) {
+      poster.classList.add("is-compact");
+      fitDoctorPhotos(poster);
+      continue;
+    }
+    if (pass === 1) {
+      poster.classList.add("is-compact-2");
+      fitDoctorPhotos(poster);
+    }
+  }
+}
+function lockDoctorPhotos(poster){
+  fitDoctorPhotos(poster, { forExport: true });
+}
+function flattenExportPills(poster){
+  const isV2 = poster.classList.contains("is-ver2");
+  const pills = poster.querySelectorAll([
+    ".doctor-name",
+    ".doctor-info",
+    ".specialty",
+    ".table-panel",
+    ".brand-pill",
+    ".title-pill",
+    ".contact",
+    ".contact i",
+    ".shift-label",
+    ".v2-holiday-resume",
+    ".schedule th.weekend span",
+    ".footer-item",
+    ".we-tag",
+    ".clinic-resume"
+  ].join(","));
+  pills.forEach((el) => {
+    if (isV2 && el.matches(".doctor-name, .doctor-info, .specialty")) return;
+    el.style.overflow = "visible";
+    el.style.outline = "none";
+    if (!el.matches(".contact") && !(el.tagName === "SPAN" && el.closest("th.has-note-day"))) {
+      el.style.border = "0";
+    }
+    const shadow = getComputedStyle(el).boxShadow;
+    if (shadow && shadow !== "none") {
+      const outer = shadow.split(/,(?![^\(]*\))/).filter((part) => !/\binset\b/i.test(part)).join(",").trim();
+      el.style.boxShadow = outer || "none";
+    }
+  });
+  if (isV2) {
+    poster.querySelectorAll(".schedule th.has-note-day").forEach((el) => {
+      el.style.setProperty("background", "#f16891", "important");
+      el.style.setProperty("background-color", "#f16891", "important");
+      el.style.setProperty("color", "#fff", "important");
+      el.style.setProperty("box-shadow", "none", "important");
+    });
+    poster.querySelectorAll(".schedule th.has-note-day.weekend span").forEach((el) => {
+      el.style.setProperty("background", "#fff", "important");
+      el.style.setProperty("background-color", "#fff", "important");
+      el.style.setProperty("color", "#f16891", "important");
+      el.style.setProperty("border", "0", "important");
+      el.style.setProperty("box-shadow", "none", "important");
+    });
+    poster.querySelectorAll(".shift.is-hl .shift-time, .time-big.is-hl").forEach((el) => {
+      el.style.setProperty("background", "#ffd60a", "important");
+      el.style.setProperty("background-color", "#ffd60a", "important");
+      el.style.setProperty("color", "#111", "important");
+      el.style.setProperty("box-shadow", "none", "important");
+      el.style.setProperty("filter", "none", "important");
+      el.style.setProperty("-webkit-text-stroke", "0", "important");
+      el.style.setProperty("text-shadow", "none", "important");
+    });
+    poster.querySelectorAll(".time-big.is-hl .dash").forEach((el) => {
+      el.style.setProperty("color", "#111", "important");
+    });
+    poster.querySelectorAll(".week-pill").forEach((el) => {
+      el.style.setProperty("background", "#ffd60a", "important");
+      el.style.setProperty("background-color", "#ffd60a", "important");
+      el.style.setProperty("border", "2px solid #111", "important");
+      el.style.setProperty("box-shadow", "none", "important");
+      el.style.setProperty("filter", "none", "important");
+      el.style.setProperty("transform", "none", "important");
+      el.style.setProperty("overflow", "visible", "important");
+    });
+    poster.querySelectorAll(".week-pill-wrap").forEach((el) => {
+      el.style.setProperty("transform", "none", "important");
+    });
+    poster.querySelectorAll(".week-pill span").forEach((el) => {
+      el.style.setProperty("color", "#111", "important");
+      el.style.setProperty("-webkit-text-stroke", "0", "important");
+      el.style.setProperty("text-shadow", "none", "important");
+      el.style.setProperty("transform", "none", "important");
+    });
+    return;
+  }
+  poster.querySelectorAll(".doctor-name").forEach((el) => {
+    const h = Math.round(el.getBoundingClientRect().height);
+    if (h < 20) return;
+    el.style.display = "block";
+    el.style.height = `${h}px`;
+    el.style.lineHeight = `${h}px`;
+    el.style.paddingTop = "0";
+    el.style.paddingBottom = "0";
+  });
+}
+function prepareExportPoster(poster){
+  poster.classList.add("is-export");
+  poster.style.width = `${POSTER_WIDTH}px`;
+  poster.style.height = `${POSTER_HEIGHT}px`;
+  poster.style.maxWidth = `${POSTER_WIDTH}px`;
+  poster.style.maxHeight = `${POSTER_HEIGHT}px`;
+  poster.style.transform = "none";
+  poster.style.overflow = "hidden";
+  if (poster.classList.contains("is-ver2")) {
+    poster.querySelectorAll(".glass-frost").forEach((el) => el.remove());
+    poster.style.isolation = "auto";
+    const root = poster.querySelector(".v2-root");
+    if (root) root.style.isolation = "auto";
+    poster.querySelectorAll(".doctor-avatar, .logo").forEach((el) => {
+      el.style.filter = "none";
+    });
+  }
+  flattenExportPills(poster);
+  lockDoctorPhotos(poster);
+  poster.querySelectorAll(".doctor-cred, .doctor-cred li").forEach((el) => {
+    el.style.fontFamily = '"Be Vietnam Pro", Arial, sans-serif';
+  });
+  poster.querySelectorAll(".doctor-note").forEach((el) => {
+    el.style.setProperty("display", "grid", "important");
+    el.style.setProperty("grid-template-columns", "auto minmax(0,1fr)", "important");
+    el.style.setProperty("align-items", "center", "important");
+    el.style.setProperty("column-gap", "7px", "important");
+    el.style.setProperty("background", "#fffef2", "important");
+    el.style.setProperty("background-color", "#fffef2", "important");
+    el.style.setProperty("border", "1px solid #ffe566", "important");
+    el.style.setProperty("border-left", "4px solid #ffd60a", "important");
+    el.style.setProperty("border-radius", "6px", "important");
+    el.style.setProperty("box-shadow", "none", "important");
+    el.style.setProperty("filter", "none", "important");
+    el.style.setProperty("color", "#111", "important");
+    el.style.setProperty("min-height", "26px", "important");
+    el.style.setProperty("height", "26px", "important");
+    el.style.setProperty("padding", "0 8px 0 6px", "important");
+    el.style.setProperty("overflow", "hidden", "important");
+  });
+  poster.querySelectorAll(".doctor-note-kicker").forEach((el) => {
+    el.style.setProperty("display", "inline-flex", "important");
+    el.style.setProperty("align-items", "center", "important");
+    el.style.setProperty("justify-content", "center", "important");
+    el.style.setProperty("background", "#ffd60a", "important");
+    el.style.setProperty("background-color", "#ffd60a", "important");
+    el.style.setProperty("color", "#111", "important");
+    el.style.setProperty("border", "0", "important");
+    el.style.setProperty("border-radius", "999px", "important");
+    el.style.setProperty("box-shadow", "none", "important");
+    el.style.setProperty("filter", "none", "important");
+    el.style.setProperty("height", "17px", "important");
+    el.style.setProperty("min-height", "17px", "important");
+    el.style.setProperty("padding", "0 7px", "important");
+    el.style.setProperty("font-size", "10px", "important");
+    el.style.setProperty("line-height", "1", "important");
+    el.style.setProperty("white-space", "nowrap", "important");
+  });
+  poster.querySelectorAll(".doctor-note-text").forEach((el) => {
+    el.style.setProperty("display", "block", "important");
+    el.style.setProperty("margin", "0", "important");
+    el.style.setProperty("padding", "0", "important");
+    el.style.setProperty("color", "#111", "important");
+    el.style.setProperty("background", "transparent", "important");
+    el.style.setProperty("text-align", "left", "important");
+    el.style.setProperty("font-size", "12.5px", "important");
+    el.style.setProperty("font-weight", "800", "important");
+    el.style.setProperty("line-height", "1.2", "important");
+    el.style.setProperty("white-space", "nowrap", "important");
+    el.style.setProperty("overflow", "hidden", "important");
+    el.style.setProperty("text-overflow", "ellipsis", "important");
+    el.style.setProperty("box-shadow", "none", "important");
+    el.style.setProperty("filter", "none", "important");
+    el.style.setProperty("text-shadow", "none", "important");
+  });
+  poster.querySelectorAll(".doctor-note-text strong").forEach((el) => {
+    el.style.setProperty("color", "#111", "important");
+    el.style.setProperty("font-weight", "800", "important");
+  });
+}
+function cssUrlValue(value){
+  const m = String(value || "").match(/url\((['"]?)(.*?)\1\)/);
+  return m ? m[2] : "";
+}
+async function bakeVer2ExportBackground(poster){
+  if (!poster.classList.contains("is-ver2") || !poster.classList.contains("has-bg")) return;
+  const bgEl = poster.querySelector(".poster-bg");
+  if (!bgEl) return;
+  const src = cssUrlValue(poster.style.getPropertyValue("--poster-bg"))
+    || cssUrlValue(getComputedStyle(poster).getPropertyValue("--poster-bg"))
+    || cssUrlValue(bgEl.style.backgroundImage);
+  if (!src) return;
+  const img = new Image();
+  img.src = src;
+  try { await img.decode(); }
+  catch { return; }
+  const w = POSTER_WIDTH;
+  const h = POSTER_HEIGHT;
+  const pad = 20;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.filter = "blur(3px) saturate(1.04)";
+  ctx.drawImage(img, -pad, -pad, w + pad * 2, h + pad * 2);
+  ctx.filter = "none";
+  ctx.fillStyle = "rgba(20,16,24,.08)";
+  ctx.fillRect(0, 0, w, h);
+  const baked = canvas.toDataURL("image/jpeg", 0.92);
+  bgEl.style.filter = "none";
+  bgEl.style.transform = "none";
+  bgEl.style.backgroundImage = `url("${baked}")`;
+  bgEl.style.backgroundSize = "cover";
+  bgEl.style.backgroundPosition = "center";
+  bgEl.style.opacity = "1";
+}
+function fitCanvas45(src){
+  const w = src.width;
+  const h = Math.round(w * 5 / 4);
+  if (src.height === h) return src;
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  const ctx = out.getContext("2d");
+  ctx.fillStyle = cssVar("--bg-5") || "#f4f5f7";
+  ctx.fillRect(0, 0, w, h);
+  if (src.height <= h) {
+    ctx.drawImage(src, 0, Math.round((h - src.height) / 2));
+  } else {
+    const s = h / src.height;
+    const dw = Math.round(src.width * s);
+    ctx.drawImage(src, Math.round((w - dw) / 2), 0, dw, h);
+  }
+  return out;
+}
+async function buildPosterCanvas(){
+  const src = document.getElementById("poster");
+  if (!src) throw new Error("no poster");
+
+  renderPosterInto(src);
+
+  if (document.fonts?.ready) await document.fonts.ready;
+  await inlinePosterImages(src);
+
+  const stage = document.createElement("div");
+  stage.className = "export-stage";
+  const poster = src.cloneNode(true);
+  poster.removeAttribute("id");
+  stage.appendChild(poster);
+  document.body.appendChild(stage);
+  prepareExportPoster(poster);
+  await bakeVer2ExportBackground(poster);
+  const cloneImgs = [...poster.querySelectorAll("img.doctor-photo, img.doctor-avatar, img.logo, img.footer-wave-image")];
+  await Promise.all(cloneImgs.map((img) => img.decode?.().catch(() => {})));
+  lockDoctorPhotos(poster);
+  fitPosterLayout(poster);
+  prepareGlassFrost(poster);
+
+  try {
+    const scale = getExportScale();
+    await new Promise((r) => setTimeout(r, 450));
+    lockDoctorPhotos(poster);
+    fitPosterLayout(poster);
+    flattenExportPills(poster);
+    const raw = await html2canvas(poster, {
+      scale,
+      width: POSTER_WIDTH,
+      height: POSTER_HEIGHT,
+      windowWidth: POSTER_WIDTH,
+      windowHeight: POSTER_HEIGHT,
+      useCORS: true,
+      allowTaint: false,
+      foreignObjectRendering: false,
+      backgroundColor: "#fff9fb",
+      logging: false,
+      imageTimeout: 30000,
+      letterRendering: true,
+      onclone(_doc, el) {
+        prepareExportPoster(el);
+        prepareGlassFrost(el);
+        fitDoctorPhotos(el, { forExport: true });
+        fitPosterLayout(el);
+        flattenExportPills(el);
+      }
+    });
+    return fitCanvas45(raw);
+  } finally {
+    stage.remove();
+    renderPoster();
+  }
+}
+async function withExportBusy(btn, label, work){
+  btn.disabled = true;
+  const old = btn.innerHTML;
+  btn.textContent = label;
+  try {
+    await work();
+  } catch (err) {
+    if (err?.name !== "AbortError") {
+      alert("Không tạo được PNG. Hãy chọn ảnh bác sĩ/logo từ máy (không dán link ngoài).");
+      console.error(err);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = old;
+    refreshIcons(btn.parentElement);
+  }
+}
+async function exportPng(){
+  const btn = document.getElementById("btnExport");
+  await withExportBusy(btn, "Đang tạo ảnh...", async () => {
+    await downloadCanvas(await buildPosterCanvas());
+  });
+}
+async function sharePng(){
+  const btn = document.getElementById("btnShare");
+  await withExportBusy(btn, "Đang chuẩn bị...", async () => {
+    const canvas = await buildPosterCanvas();
+    const blob = await canvasToBlob(canvas);
+    const file = new File([blob], pngFileName(), { type: "image/png" });
+    const payload = { files: [file], title: "Lịch khám trong tuần" };
+
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share(payload);
+      return;
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share(payload);
+        return;
+      } catch (err) {
+        if (err?.name === "AbortError") throw err;
+      }
+    }
+    await downloadCanvas(canvas);
+    alert("Máy này không hỗ trợ chia sẻ ảnh. Đã tải file PNG thay thế.");
+  });
+}
+
+document.getElementById("doctorsEditor").addEventListener("input", onEditorInput);
+document.getElementById("doctorsEditor").addEventListener("change", async (e) => {
+  const fileEl = e.target.closest("[data-photo-file]");
+  if (fileEl?.files?.[0]) {
+    const i = Number(fileEl.getAttribute("data-photo-file"));
+    data.doctors[i].photo = await fileToStoredImage(fileEl.files[0], 1600);
+    renderEditor();
+    persist();
+    return;
+  }
+  onEditorInput(e);
+});
+document.getElementById("doctorsEditor").addEventListener("click", (e) => {
+  const chip = e.target.closest("[data-open-day]");
+  if (chip) {
+    openDaySheet(Number(chip.dataset.openDay), Number(chip.dataset.day));
+    return;
+  }
+  onEditorClick(e);
+});
+document.getElementById("doctorsEditor").addEventListener("toggle", (e) => {
+  const more = e.target.closest("[data-doc-more]");
+  if (!more || e.target !== more) return;
+  const i = Number(more.dataset.docMore);
+  if (more.open) openDocs.add(i);
+  else openDocs.delete(i);
+}, true);
+
+const daySheet = document.getElementById("daySheet");
+daySheet.addEventListener("click", (e) => {
+  if (e.target.closest("[data-close-sheet]")) {
+    closeDaySheet();
+    return;
+  }
+  if (sheetDoc == null || sheetDay == null) return;
+  const typeBtn = e.target.closest("[data-sheet-type]");
+  if (typeBtn) {
+    setDayType(sheetDoc, sheetDay, typeBtn.dataset.sheetType);
+    persist();
+    refreshDaySheetBody();
+    return;
+  }
+  const slotBtn = e.target.closest("[data-sheet-slot]");
+  if (slotBtn) {
+    const doc = data.doctors[sheetDoc];
+    const day = doc.days[sheetDay] || { type: "weekend" };
+    const off = slotBtn.dataset.sheetV === "off";
+    if (slotBtn.dataset.sheetSlot === "morning") {
+      day.morning = off ? "" : "08:00 – 11:00";
+      if (off) {
+        day.morningOffKind = "doctor";
+        day.morningHighlight = false;
+      }
+    } else {
+      day.afternoon = off ? "" : "16:00 – 19:00";
+      if (off) {
+        day.afternoonOffKind = "doctor";
+        day.afternoonHighlight = false;
+      }
+    }
+    day.type = "weekend";
+    doc.days[sheetDay] = day;
+    persist();
+    refreshDaySheetBody();
+    return;
+  }
+  const hlBtn = e.target.closest("[data-sheet-hl]");
+  if (hlBtn) {
+    const doc = data.doctors[sheetDoc];
+    const day = doc.days[sheetDay] || {};
+    const which = hlBtn.dataset.sheetHl;
+    if (which === "range") {
+      day.type = "range";
+      day.from = day.from || "17:00";
+      day.to = day.to || "20:00";
+      day.highlight = !day.highlight;
+    } else if (which === "morning") {
+      if (!day.morning) return;
+      day.type = "weekend";
+      day.morningHighlight = !day.morningHighlight;
+    } else if (which === "afternoon") {
+      if (!day.afternoon) return;
+      day.type = "weekend";
+      day.afternoonHighlight = !day.afternoonHighlight;
+    }
+    doc.days[sheetDay] = day;
+    persist();
+    refreshDaySheetBody();
+  }
+});
+daySheet.addEventListener("input", (e) => {
+  if (sheetDoc == null || sheetDay == null) return;
+  const el = e.target;
+  const key = el.dataset.sheetK;
+  if (!key) return;
+  const doc = data.doctors[sheetDoc];
+  const day = doc.days[sheetDay] || { type: "range" };
+  if (key === "from" || key === "to") {
+    day[key] = el.value;
+    day.type = "range";
+    doc.days[sheetDay] = day;
+    persist();
+    return;
+  }
+  const body = document.getElementById("daySheetBody");
+  if (key === "mFrom" || key === "mTo") {
+    const times = body.querySelectorAll('[data-sheet-k="mFrom"], [data-sheet-k="mTo"]');
+    day.morning = joinRange(times[0]?.value, times[1]?.value);
+    day.type = "weekend";
+    doc.days[sheetDay] = day;
+    persist();
+    return;
+  }
+  if (key === "aFrom" || key === "aTo") {
+    const times = body.querySelectorAll('[data-sheet-k="aFrom"], [data-sheet-k="aTo"]');
+    day.afternoon = joinRange(times[0]?.value, times[1]?.value);
+    day.type = "weekend";
+    doc.days[sheetDay] = day;
+    persist();
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeDaySheet();
+});
+
+["fromDate","toDate","logo","background","bottomShape","address","phone","facebook","tiktok","website","holTitle","holResume"].forEach((id) => {
+  document.getElementById(id).addEventListener("input", (e) => {
+    if ((id === "logo" || id === "background" || id === "bottomShape") && !e.target.value && String(data[id] || "").startsWith("data:")) return;
+    if (id === "holTitle" || id === "holResume") {
+      data.clinicHoliday = data.clinicHoliday || { days: [], title: "", resume: "" };
+      data.clinicHoliday[id === "holTitle" ? "title" : "resume"] = e.target.value;
+      persist();
+      return;
+    }
+    data[id] = e.target.value;
+    if (id === "fromDate" && data.fromDate) {
+      data.toDate = addDaysIso(data.fromDate, 6);
+      document.getElementById("toDate").value = data.toDate;
+      fillHolidayCopy();
+    }
+    persist();
+  });
+});
+document.getElementById("holDays").addEventListener("change", (e) => {
+  const cb = e.target.closest("[data-hol-day]");
+  if (!cb) return;
+  data.clinicHoliday = data.clinicHoliday || { days: [], title: "", resume: "" };
+  const day = Number(cb.dataset.holDay);
+  const set = new Set(data.clinicHoliday.days || []);
+  if (cb.checked) set.add(day); else set.delete(day);
+  data.clinicHoliday.days = [...set].sort((a, b) => a - b);
+  fillHolidayCopy();
+  persist();
+  closeDaySheet();
+  renderEditor();
+});
+document.getElementById("pkClosedDays").addEventListener("change", (e) => {
+  const cb = e.target.closest("[data-pk-day]");
+  if (!cb) return;
+  data.clinicClosed = data.clinicClosed || { days: [] };
+  const day = Number(cb.dataset.pkDay);
+  const set = new Set(data.clinicClosed.days || []);
+  if (cb.checked) set.add(day); else set.delete(day);
+  data.clinicClosed.days = [...set].sort((a, b) => a - b);
+  persist();
+  closeDaySheet();
+  renderEditor();
+});
+document.getElementById("logoPick").addEventListener("click", () => document.getElementById("logoFile").click());
+document.getElementById("bgPick").addEventListener("click", () => document.getElementById("bgFile").click());
+document.getElementById("shapePick").addEventListener("click", () => document.getElementById("shapeFile").click());
+document.getElementById("logoFile").addEventListener("change", async (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  data.logo = await fileToStoredImage(f, 512);
+  persist();
+  renderEditor();
+});
+document.getElementById("bgFile").addEventListener("change", async (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  data.background = await fileToStoredImage(f);
+  persist();
+  renderEditor();
+});
+document.getElementById("shapeFile").addEventListener("change", async (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  data.bottomShape = await fileToStoredImage(f, 2160);
+  persist();
+  renderEditor();
+});
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => setView(tab.dataset.view));
+});
+document.getElementById("btnExport").addEventListener("click", exportPng);
+document.getElementById("btnShare").addEventListener("click", sharePng);
+const backupFile = document.getElementById("backupFile");
+document.getElementById("btnBackup").addEventListener("click", () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "lich-kham-sao-luu.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+document.getElementById("btnImport").addEventListener("click", () => backupFile.click());
+backupFile.addEventListener("change", async () => {
+  const file = backupFile.files[0];
+  backupFile.value = "";
+  if (!file) return;
+  let imported;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (!Array.isArray(parsed?.doctors) || !parsed.doctors.length ||
+        typeof parsed.fromDate !== "string" || typeof parsed.toDate !== "string") {
+      throw new Error("Tệp sao lưu không hợp lệ");
+    }
+    imported = normalizeStoredData(parsed);
+  } catch {
+    alert("Không đọc được bản sao lưu lịch. Vui lòng kiểm tra tệp JSON.");
+    return;
+  }
+  try {
+    if (localStorage.getItem(STORAGE_KEY) &&
+        !confirm("Nhập bản sao lưu và thay thế lịch đang lưu trên trình duyệt này?")) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+  } catch {
+    alert("Không lưu được bản sao lưu trên trình duyệt. Hãy thử với bản sao lưu có ảnh nhỏ hơn.");
+    return;
+  }
+  location.reload();
+});
+document.getElementById("btnReset").addEventListener("click", () => {
+  if (!confirm("Khôi phục dữ liệu mẫu? Mọi chỉnh sửa hiện tại sẽ mất.")) return;
+  data = clone(DEFAULT_DATA);
+  lastAutoHoliday = { title: "", resume: "" };
+  openDocs.clear();
+  closeDaySheet();
+  fillHolidayCopy();
+  renderEditor();
+  persist();
+});
+window.addEventListener("resize", () => {
+  syncChromeHeight();
+  scalePreview();
+});
+
+fillHolidayCopy();
+renderEditor();
+renderPoster();
+syncChromeHeight();
+refreshIcons(document.querySelector(".chrome"));
+refreshIcons(document.querySelector(".dock"));
+refreshIcons(document.querySelector(".editor"));
+</script>
+</body>
+</html>
